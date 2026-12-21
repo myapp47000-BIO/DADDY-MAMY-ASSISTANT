@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>رفيق المسنّ | الموسوعة الطبية التفاعلية لصحة المسنين</title>
+  <meta name="description" content="موسوعة طبية تفاعلية للأمراض الشائعة عند المسنين من الجنسين: الأسباب، الأعراض، وسائل الكشف، المؤشرات البيولوجية، علاج الطب الحديث والطب التقليدي والتكميلي، الوقاية، وتوصيات خاصة، مع محاكاة ثلاثية الأبعاد لكل مرض داخل جسم إنسان. تعمل دون اتصال، وتتوفر بصيغة APK لأجهزة أندرويد.">
+  <meta name="theme-color" content="#0c7c6b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="رفيق المسنّ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="skip">تخطَّ إلى المحتوى</a>
+
+  <!-- ===== شريط التطبيق ===== -->
+  <header class="app-header" id="appHeader">
+    <div class="header-inner">
+      <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-controls="sideMenu" aria-expanded="false" aria-label="فتح القائمة" data-i18n-aria="menuOpen">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <a class="brand" href="#/" aria-label="رفيق المسنّ — الصفحة الرئيسية" data-i18n-aria="brandAria">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M12 9.2v6M9 12.2h6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong data-i18n="brandName">رفيق المسنّ</strong>
+          <small data-i18n="brandTag">الموسوعة الطبية التفاعلية لصحة المسنين</small>
+        </span>
+      </a>
+      <nav class="top-nav" aria-label="التنقل الرئيسي" data-i18n-aria="menuNav">
+        <a href="#/" data-nav="home" data-i18n="navHome">الرئيسية</a>
+        <a href="#/sim" data-nav="sim" data-i18n="navSim">المحاكاة 3D</a>
+        <a href="#/cat/all" data-nav="library" data-i18n="navLibrary">المكتبة</a>
+        <a href="#/install" data-nav="install" data-i18n="navInstall">تثبيت التطبيق</a>
+      </nav>
+      <div class="header-actions">
+        <span class="offline-pill" id="offlinePill" data-i18n="offlinePill" hidden>غير متصل — يعمل محلياً</span>
+        <button class="btn-install" id="installBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+          <span data-i18n="installCta">تنزيل التطبيق</span>
+        </button>
+        <div class="lang-ctl" role="group" aria-label="تغيير اللغة" data-i18n-aria="langAria">
+          <button type="button" class="lang-btn active" data-lang="ar" aria-pressed="true" lang="ar">ع</button>
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== القائمة الجانبية ===== -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="sideMenu" role="dialog" aria-modal="true" aria-label="القائمة الرئيسية" data-i18n-aria="menuAria" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M12 9.2v6M9 12.2h6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+        </span>
+        <span class="drawer-brand-text">
+          <strong data-i18n="brandName">رفيق المسنّ</strong>
+          <small data-i18n="brandTag">الموسوعة الطبية التفاعلية لصحة المسنين</small>
+        </span>
+      </div>
+      <button type="button" class="icon-btn drawer-close" id="menuClose" aria-label="إغلاق القائمة" data-i18n-aria="menuClose">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body">
+      <nav class="drawer-nav" aria-label="التنقل" data-i18n-aria="menuNav">
+        <a class="drawer-link" href="#/" data-nav="home">
+          <span class="dl-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>
+          <span class="dl-text"><strong data-i18n="menuHome">الرئيسية</strong><small data-i18n="menuHomeDesc">المكتبة الطبية والبحث</small></span>
+        </a>
+        <a class="drawer-link" href="#/sim" data-nav="sim">
+          <span class="dl-ico accent" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 21.5V12"/><path d="M3.5 7.2L12 12l8.5-4.8"/></svg></span>
+          <span class="dl-text"><strong data-i18n="menuSim">المحاكاة ثلاثية الأبعاد</strong><small data-i18n="menuSimDesc">شاهد المرض داخل جسم إنسان تفاعلي</small></span>
+        </a>
+        <a class="drawer-link" href="#/favs" data-nav="favs">
+          <span class="dl-ico amber" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
+          <span class="dl-text"><strong><span data-i18n="fav">المفضلة</span> <span class="count-badge" id="favCount">0</span></strong><small data-i18n="menuFavsDesc">الأمراض المحفوظة للرجوع السريع</small></span>
+        </a>
+        <a class="drawer-link" href="#/install" data-nav="install" id="drawerInstallLink">
+          <span class="dl-ico install" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg></span>
+          <span class="dl-text"><strong data-i18n="menuInstall">تنزيل وتثبيت التطبيق (APK)</strong><small data-i18n="menuInstallDesc">نسخة أندرويد تعمل دون اتصال</small></span>
+        </a>
+      </nav>
+      <div class="drawer-sec">
+        <h3 class="drawer-h" data-i18n="menuCats">التصنيفات الطبية</h3>
+        <div class="drawer-cats" id="drawerCats"></div>
+      </div>
+      <div class="drawer-sec">
+        <h3 class="drawer-h" data-i18n="menuTools">التفضيلات</h3>
+        <div class="drawer-row">
+          <span class="drawer-lbl" data-i18n="langAria">تغيير اللغة</span>
+          <div class="lang-ctl alt" role="group" aria-label="تغيير اللغة" data-i18n-aria="langAria">
+            <button type="button" class="lang-btn active" data-lang="ar" aria-pressed="true" lang="ar">ع</button>
+            <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">FR</button>
+          </div>
+        </div>
+        <div class="drawer-row">
+          <span class="drawer-lbl" data-i18n="fontGroup">حجم الخط</span>
+          <div class="font-ctl alt" role="group" aria-label="حجم الخط" data-i18n-aria="fontGroup">
+            <button type="button" class="font-btn" data-font="down" aria-label="تصغير الخط" data-i18n-aria="fontDown">أ−</button>
+            <button type="button" class="font-btn" data-font="up" aria-label="تكبير الخط" data-i18n-aria="fontUp">أ+</button>
+          </div>
+        </div>
+      </div>
+      <p class="drawer-foot"><span class="dot-live" aria-hidden="true"></span><span data-i18n="menuOffline">يعمل دون اتصال</span> · <span data-i18n="footerMeta">رفيق المسنّ — تطبيق يعمل دون اتصال · الإصدار</span> <span class="app-version">2.1</span></p>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <!-- ===== الرئيسية / المكتبة ===== -->
+    <section id="viewHome" class="view">
+      <div class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <span class="hero-badge">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+              <span data-i18n="heroBadge">جديد · محاكاة ثلاثية الأبعاد لكل مرض</span>
+            </span>
+            <h1 data-i18n="heroH1">دليلك التفاعلي إلى صحة المسنين</h1>
+            <p class="hero-sub" data-i18n="heroSub">الأمراض الشائعة عند المسنين من الجنسين: الأسباب، الأعراض، وسائل الكشف، المؤشرات البيولوجية، علاج الطب الحديث والتقليدي والتكميلي، الوقاية، وتوصيات خاصة بكل مرض.</p>
+            <div class="search-wrap">
+              <svg class="search-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+              <input type="search" id="searchInput" placeholder="ابحث باسم المرض أو العَرَض… مثل: ضغط، سكري، دوخة، ألم مفاصل" autocomplete="off" aria-label="البحث في الأمراض" data-i18n-ph="searchPh" data-i18n-aria="searchAria">
+              <button type="button" id="searchClear" class="search-clear" aria-label="مسح البحث" data-i18n-aria="searchClear" hidden>×</button>
+            </div>
+            <div class="hero-cta">
+              <a class="btn-hero primary" href="#/sim">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 21.5V12"/><path d="M3.5 7.2L12 12l8.5-4.8"/></svg>
+                <span data-i18n="heroCtaSim">استكشف المحاكاة ثلاثية الأبعاد</span>
+              </a>
+              <a class="btn-hero ghost" href="#/install">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+                <span data-i18n="heroCtaApk">تنزيل التطبيق (APK)</span>
+              </a>
+            </div>
+            <ul class="hero-stats" id="heroStats" aria-label="إحصاءات المحتوى" data-i18n-aria="statsAria"></ul>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="hv-stage">
+              <span class="hv-ring r1"></span>
+              <span class="hv-ring r2"></span>
+              <span class="hv-ring r3"></span>
+              <svg class="hv-body" viewBox="0 0 140 250" fill="none">
+                <g fill="rgba(150,240,225,.10)" stroke="rgba(170,250,235,.55)" stroke-width="1.8">
+                  <circle cx="70" cy="30" r="20"/>
+                  <path d="M47 60 Q70 51 93 60 L97 112 Q70 122 43 112 Z"/>
+                </g>
+                <g stroke="rgba(170,250,235,.42)" stroke-width="11" stroke-linecap="round" fill="none">
+                  <path d="M42 68 L27 134"/>
+                  <path d="M98 68 L113 134"/>
+                  <path d="M57 118 L53 222"/>
+                  <path d="M83 118 L87 222"/>
+                </g>
+                <g stroke="rgba(170,250,235,.30)" stroke-width="3" stroke-linecap="round" fill="none">
+                  <path d="M27 140 L25 168"/>
+                  <path d="M113 140 L115 168"/>
+                  <path d="M53 230 L51 244"/>
+                  <path d="M87 230 L89 244"/>
+                </g>
+                <circle class="hv-pulse" cx="63" cy="84" r="13" fill="none" stroke="rgba(255,110,130,.65)" stroke-width="1.6"/>
+                <circle class="hv-heart" cx="63" cy="84" r="6.5" fill="#ff4d6d"/>
+                <path d="M63 80.6c-1.2-1.8-4-1.4-4 .9 0 1.9 2.4 3.3 4 4.4 1.6-1.1 4-2.5 4-4.4 0-2.3-2.8-2.7-4-.9z" fill="#fff" opacity=".9"/>
+              </svg>
+              <span class="hv-tag t1">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+                <em data-i18n="heroVisualTop">القلب</em>
+              </span>
+              <span class="hv-tag t2">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 21.5V12"/></svg>
+                <em data-i18n="heroVisualBottom">جسم تفاعلي 3D</em>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <div class="quick-tiles" aria-label="وصول سريع" data-i18n-aria="quickAria">
+          <a class="q-tile teal" href="#/sim">
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 21.5V12"/><path d="M3.5 7.2L12 12l8.5-4.8"/></svg></span>
+            <strong data-i18n="tileSimTitle">المحاكاة ثلاثية الأبعاد</strong>
+            <p data-i18n="tileSimText">شاهد كل مرض داخل جسم إنسان تفاعلي: الأعضاء المتأثرة، المؤشرات الحيوية، وتسميات توضيحية.</p>
+            <span class="q-cta"><span data-i18n="tileSimCta">افتح قسم المحاكاة</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="q-tile amber" href="#/install">
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg></span>
+            <strong data-i18n="tileApkTitle">تنزيل وتثبيت التطبيق</strong>
+            <p data-i18n="tileApkText">ثبّت التطبيق على هاتفك الأندرويد بصيغة APK أو كتطبيق ويب، واستعمله دون إنترنت.</p>
+            <span class="q-cta"><span data-i18n="tileApkCta">طرق التثبيت</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>
+          </a>
+          <a class="q-tile violet" href="#/favs">
+            <span class="q-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span>
+            <strong data-i18n="tileFavTitle">المفضلة</strong>
+            <p data-i18n="tileFavText">احتفظ بالأمراض التي تهمّك في مكان واحد للرجوع إليها بسرعة.</p>
+            <span class="q-cta"><span data-i18n="tileFavCta">اعرض المفضلة</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>
+          </a>
+        </div>
+
+        <div class="filters" aria-label="تصفية النتائج" data-i18n-aria="filtersAria">
+          <div class="chip-row" id="categoryChips" role="group" aria-label="تصنيف المرض" data-i18n-aria="catsAria"></div>
+          <div class="chip-row secondary-row">
+            <div class="sex-toggle" role="group" aria-label="تصفية حسب الجنس" data-i18n-aria="sexAria">
+              <button type="button" class="chip sex-chip active" data-sex="all" data-i18n="sexAll">الكل</button>
+              <button type="button" class="chip sex-chip" data-sex="male" data-i18n="sexMale">ذكور</button>
+              <button type="button" class="chip sex-chip" data-sex="female" data-i18n="sexFemale">إناث</button>
+            </div>
+            <button type="button" class="chip fav-chip" id="favFilter" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>
+              <span data-i18n="fav">المفضلة</span> <span class="count-badge" id="favCount2">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <p id="resultsInfo" aria-live="polite"></p>
+        </div>
+
+        <div class="grid" id="diseaseGrid"></div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11h5"/></svg>
+          <h3 data-i18n="emptyTitle">لا توجد نتائج مطابقة</h3>
+          <p data-i18n="emptyText">جرّب كلمة بحث أخرى أو أزل عوامل التصفية.</p>
+          <button type="button" class="btn-primary" id="resetFilters" data-i18n="reset">إعادة ضبط البحث</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== قسم المحاكاة ثلاثية الأبعاد ===== -->
+    <section id="viewSim" class="view" hidden>
+      <div class="sim-hero">
+        <div class="container">
+          <span class="hero-badge dark">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l8.5 4.7v9.6L12 21.5l-8.5-4.7V7.2z"/><path d="M12 21.5V12"/><path d="M3.5 7.2L12 12l8.5-4.8"/></svg>
+            <span data-i18n="simHubBadge">3D — محاكاة تفاعلية داخل جسم الإنسان</span>
+          </span>
+          <h1 data-i18n="simHubTitle">شاهد المرض داخل جسم الإنسان</h1>
+          <p data-i18n="simHubSub">اختر أي مرض من الأمراض الـ46 لتشاهد موقعه داخل جسم إنسان تفاعلي ثلاثي الأبعاد: الأعضاء المتأثرة مضيئة ومُسمّاة، مع مؤشرات حيوية متحركة وشرح مبسّط. اسحب بالماوس أو بإصبعك لتدوير الجسم.</p>
+        </div>
+      </div>
+      <div class="container sim-hub-container">
+        <div id="simHubViewer"></div>
+        <section class="sim-pick" aria-labelledby="simPickTitle">
+          <div class="sim-pick-head">
+            <h2 id="simPickTitle" data-i18n="simPickTitle">اختر مرضاً لمحاكاته</h2>
+            <span class="sim-pick-count" id="simPickCount"></span>
+          </div>
+          <div class="chip-row" id="simCatChips" role="group" aria-label="تصنيف المرض" data-i18n-aria="catsAria"></div>
+          <div class="sim-pick-grid" id="simPickGrid"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ===== تفاصيل المرض ===== -->
+    <section id="viewDetail" class="view" hidden>
+      <div class="container detail-container">
+        <button type="button" class="btn-back" id="backBtn">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          <span data-i18n="back">العودة إلى المكتبة</span>
+        </button>
+        <article id="detailArticle"></article>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== التذييل ===== -->
+  <footer class="app-footer">
+    <div class="container footer-grid">
+      <div class="f-col f-about">
+        <a class="brand footer-brand" href="#/" aria-label="رفيق المسنّ — الصفحة الرئيسية" data-i18n-aria="brandAria">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/><path d="M12 9.2v6M9 12.2h6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+          </span>
+          <span class="brand-text"><strong data-i18n="brandName">رفيق المسنّ</strong></span>
+        </a>
+        <p class="f-text" data-i18n="footerAbout">موسوعة طبية تفاعلية ثنائية اللغة (العربية / الفرنسية) للأمراض الشائعة عند المسنين من الجنسين، مع محاكاة ثلاثية الأبعاد لكل مرض داخل جسم إنسان.</p>
+      </div>
+      <div class="f-col">
+        <h3 data-i18n="footerLinksTitle">روابط سريعة</h3>
+        <ul class="f-links">
+          <li><a href="#/" data-i18n="navHome">الرئيسية</a></li>
+          <li><a href="#/sim" data-i18n="navSim">المحاكاة 3D</a></li>
+          <li><a href="#/favs" data-i18n="fav">المفضلة</a></li>
+          <li><a href="#/install" data-i18n="navInstall">تثبيت التطبيق</a></li>
+        </ul>
+      </div>
+      <div class="f-col">
+        <h3 data-i18n="footerCatsTitle">التصنيفات الطبية</h3>
+        <ul class="f-links" id="footerCats"></ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p class="disclaimer" data-i18n-html="disclaimerHtml"><strong>تنبيه علمي:</strong> محتوى هذا التطبيق تعليمي وتوعوي فقط، وهو لا يُعدّ بديلاً عن الاستشارة الطبية أو التشخيص أو العلاج. تختلف الجرعات والأهداف العلاجية حسب كل مريض، ولا يجوز تعديل أي دواء أو استخدام أعشاب ومكملات دون علم الطبيب المعالج خاصة مع تعدد الأدوية. في حالات الطوارئ تواصل فوراً مع خدمات الإسعاف في بلدك.</p>
+      <p class="footer-meta"><span data-i18n="footerMeta">رفيق المسنّ — تطبيق يعمل دون اتصال · الإصدار</span> <span id="appVersion">2.1</span></p>
+    </div>
+  </footer>
+
+  <!-- ===== نافذة التثبيت / تنزيل APK ===== -->
+  <div class="modal-backdrop" id="installModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+      <button type="button" class="modal-close" id="installClose" aria-label="إغلاق" data-i18n-aria="modalClose">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+      <div class="modal-head">
+        <span class="modal-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 21h16"/></svg>
+        </span>
+        <h2 id="installTitle" data-i18n="installTitle">ثبّت التطبيق على جهازك</h2>
+        <p data-i18n="installLead">اختر الطريقة المناسبة لك: ملف APK لأجهزة أندرويد، أو تثبيت مباشر كتطبيق ويب من المتصفح.</p>
+      </div>
+      <p class="installed-note" id="installedNote" data-i18n="installedAlready" hidden>أنت تستخدم حالياً نسخة الأندرويد المثبتة من التطبيق.</p>
+      <div class="install-opts" id="installOpts">
+        <a class="install-opt primary" id="apkLink" href="download/rafiq-almusin.apk" download="Rafiq-AlMoussin-2.1.apk">
+          <span class="io-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="9" width="12" height="11" rx="2.5"/><path d="M8.5 9a3.5 3.5 0 0 1 7 0"/><path d="M8 5.5l1.3 1.6M16 5.5l-1.3 1.6"/><circle cx="10" cy="13" r=".6" fill="currentColor"/><circle cx="14" cy="13" r=".6" fill="currentColor"/><path d="M3 13v3M21 13v3"/></svg>
+          </span>
+          <span class="io-text">
+            <strong data-i18n="apkBtn">تنزيل التطبيق (APK)</strong>
+            <small><span data-i18n="apkSub">لأجهزة أندرويد — يعمل دون اتصال</span> · <span data-i18n="apkMeta">Android 7.0+ · الإصدار 2.1</span></small>
+          </span>
+          <span class="io-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>
+        </a>
+        <button class="install-opt" id="pwaBtn" type="button" hidden>
+          <span class="io-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/><path d="M12 7v5"/><path d="M9.5 9.5L12 12l2.5-2.5"/></svg>
+          </span>
+          <span class="io-text">
+            <strong data-i18n="pwaBtn">تثبيت كتطبيق ويب (PWA)</strong>
+            <small data-i18n="pwaSub">بدون متجر تطبيقات — من المتصفح مباشرة</small>
+          </span>
+          <span class="io-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></span>
+        </button>
+      </div>
+      <h3 class="steps-title" id="stepsTitle" data-i18n="installStepsTitle">خطوات تثبيت ملف APK</h3>
+      <ol class="install-steps" id="installSteps">
+        <li data-i18n="step1">اضغط «تنزيل التطبيق (APK)» لتحميل الملف على هاتفك.</li>
+        <li data-i18n="step2">افتح الملف المُحمَّل، وإذا طلب النظام السماح بتثبيت التطبيقات من هذا المصدر فاسمح بذلك.</li>
+        <li data-i18n="step3">اضغط «تثبيت» — سيظهر التطبيق على شاشتك الرئيسية ويعمل دون إنترنت.</li>
+      </ol>
+      <p class="install-note">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+        <span data-i18n="installNote">قد يطلب أندرويد السماح بتثبيت التطبيقات من هذا المصدر، وهذا طبيعي للتطبيقات المثبتة يدوياً. التطبيق لا يجمع أي بيانات ويعمل محلياً بالكامل.</span>
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/icons.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/data/meta.js"></script>
+  <script src="js/data/cardio.js"></script>
+  <script src="js/data/neuro.js"></script>
+  <script src="js/data/metabolic.js"></script>
+  <script src="js/data/msk.js"></script>
+  <script src="js/data/resp.js"></script>
+  <script src="js/data/gi.js"></script>
+  <script src="js/data/renal.js"></script>
+  <script src="js/data/senses.js"></script>
+  <script src="js/data/geriatric.js"></script>
+  <script src="js/data/fr/cardio.fr.js"></script>
+  <script src="js/data/fr/neuro.fr.js"></script>
+  <script src="js/data/fr/metabolic.fr.js"></script>
+  <script src="js/data/fr/msk.fr.js"></script>
+  <script src="js/data/fr/resp.fr.js"></script>
+  <script src="js/data/fr/gi.fr.js"></script>
+  <script src="js/data/fr/renal.fr.js"></script>
+  <script src="js/data/fr/senses.fr.js"></script>
+  <script src="js/data/fr/geriatric.fr.js"></script>
+  <script src="js/sim-data.js"></script>
+  <script src="js/app.js"></script>
+  <script type="module" src="js/sim.js"></script>
+</body>
+</html>

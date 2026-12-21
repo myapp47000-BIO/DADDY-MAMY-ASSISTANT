@@ -1,0 +1,28 @@
+{
+  "name": "رفيق المسنّ — الموسوعة الطبية التفاعلية لصحة المسنين",
+  "short_name": "رفيق المسنّ",
+  "description": "موسوعة طبية تفاعلية ثنائية اللغة (العربية / الفرنسية) للأمراض الشائعة عند المسنين من الجنسين: الأسباب، الأعراض، وسائل الكشف، المؤشرات البيولوجية، العلاج بالطب الحديث والطب التقليدي والتكميلي، الوقاية، توصيات خاصة، ومحاكاة ثلاثية الأبعاد لكل مرض داخل جسم إنسان. تعمل دون اتصال، ومتاحة أيضاً بصيغة APK لأجهزة أندرويد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6f4",
+  "theme_color": "#0c7c6b",
+  "categories": ["medical", "health", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "المحاكاة ثلاثية الأبعاد", "short_name": "المحاكاة 3D", "url": "./index.html#/sim" },
+    { "name": "ارتفاع ضغط الدم", "short_name": "ضغط الدم", "url": "./index.html#/d/hypertension" },
+    { "name": "داء السكري النوع الثاني", "short_name": "السكري", "url": "./index.html#/d/diabetes2" },
+    { "name": "ألزهايمر والخرف", "short_name": "الخرف", "url": "./index.html#/d/alzheimer" },
+    { "name": "تنزيل التطبيق (APK)", "short_name": "تنزيل APK", "url": "./index.html#/install" }
+  ]
+}
