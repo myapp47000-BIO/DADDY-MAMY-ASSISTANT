@@ -14,7 +14,10 @@ window.GERI_SIM_LABELS = {
   spine:      { ar: "العمود الفقري", fr: "Colonne vertébrale" },
   joints:     { ar: "المفاصل", fr: "Articulations" },
   eyes:       { ar: "العينان", fr: "Yeux" },
-  ear:        { ar: "الأذن الداخلية", fr: "Oreille interne" }
+  ear:        { ar: "الأذن الداخلية", fr: "Oreille interne" },
+  muscle:     { ar: "العضلات", fr: "Muscles" },
+  skin:       { ar: "الجلد", fr: "Peau" },
+  nerves:     { ar: "الأعصاب الطرفية", fr: "Nerfs périphériques" }
 };
 
 window.GERI_SIM = {
@@ -31,7 +34,7 @@ window.GERI_SIM = {
   },
   "cad": {
     organs: ["heart", "vessels"], pulse: { bpm: 88, breath: 18 },
-    spots: [{ pos: [0.03, 0.615, 0.075], ar: "تضيّق الشرايين التاجية", fr: "Rétrécissement coronarien" }],
+    spots: [{ pos: [0.03, 0.615, 0.075], organ: "heart", ar: "تضيّق الشرايين التاجية", fr: "Rétrécissement coronarien" }],
     captionAr: "تضيّق الشرايين التاجية يقلّل تدفق الدم والأكسجين إلى عضلة القلب، وعند الجهد يزداد الطلب فيظهر ألم الصدر (الذبحة)، وقد تتوقف العضلة عن العمل عند انسداد كامل.",
     captionFr: "Le rétrécissement des artères coronaires réduit le débit sanguin et l'apport d'oxygène au muscle cardiaque ; à l'effort, la demande augmente, la douleur thoracique (angor) apparaît, et le muscle peut cesser de fonctionner en cas d'occlusion complète.",
     vitals: [
@@ -62,7 +65,7 @@ window.GERI_SIM = {
   },
   "stroke": {
     organs: ["brain", "vessels"], pulse: { bpm: 92, breath: 18 },
-    spots: [{ pos: [0.035, 0.67, 0.03], ar: "شريان عنقي مسدود", fr: "Artère cervicale obstruée" }],
+    spots: [{ pos: [0.035, 0.67, 0.03], organ: "brain", ar: "شريان عنقي مسدود", fr: "Artère cervicale obstruée" }],
     captionAr: "انسداد شريان دماغي أو انفجاره يحرم منطقة من الدماغ من الأكسجين، فتتوقف وظائفها (الحركة، الكلام، الوجه) بشكل مفاجئ، والوقت عامل حاسم.",
     captionFr: "L'occlusion ou la rupture d'une artère cérébrale prive une région du cerveau d'oxygène : ses fonctions (motricité, parole, visage) s'interrompent brutalement, et le temps est un facteur décisif.",
     vitals: [
@@ -73,7 +76,7 @@ window.GERI_SIM = {
   },
   "pad": {
     organs: ["vessels"], pulse: { bpm: 82, breath: 18 },
-    spots: [{ pos: [0.097, -0.62, 0.035], ar: "شريان الساق متضيّق", fr: "Artère de la jambe rétrécie" }],
+    spots: [{ pos: [0.097, -0.62, 0.035], organ: "vessels", ar: "شريان الساق متضيّق", fr: "Artère de la jambe rétrécie" }],
     captionAr: "تراكم اللويحات في شرايين الساقين يضيّق مجرى الدم، فيصل أقل من الأكسجين إلى العضلات عند المشي مسبباً ألماً يتوقف عند الراحة.",
     captionFr: "L'accumulation de plaques dans les artères des jambes rétrécit la circulation : moins d'oxygène atteint les muscles à la marche, provoquant une douleur qui cède au repos.",
     vitals: [
@@ -96,7 +99,7 @@ window.GERI_SIM = {
   },
   "parkinson": {
     organs: ["brain"], pulse: { bpm: 70, breath: 16 },
-    spots: [{ pos: [0.325, 0.045, 0.06], ar: "رجفة اليد", fr: "Tremblement de la main" }],
+    spots: [{ pos: [0.325, 0.045, 0.06], organ: "brain", ar: "رجفة اليد", fr: "Tremblement de la main" }],
     captionAr: "نقص الدوبامين في دماغ الحركة يخلّ بالتحكم بالعضلات، فتظهر الرجفة أثناء الراحة وبطء الحركة وتيبّس العضلات ومشية قصيرة الخطوات.",
     captionFr: "Le déficit en dopamine dans le cerveau moteur perturbe le contrôle des muscles : tremblement au repos, lenteur des mouvements, rigidité et marche à petits pas.",
     vitals: [
@@ -137,7 +140,7 @@ window.GERI_SIM = {
   },
   "neuropathy": {
     organs: ["spine"], pulse: { bpm: 78, breath: 16 },
-    spots: [{ pos: [0.06, -0.84, 0.045], ar: "أعصاب الأطراف السفلى", fr: "Nerfs des membres inférieurs" }],
+    spots: [{ pos: [0.06, -0.84, 0.045], organ: "nerves", ar: "أعصاب الأطراف السفلى", fr: "Nerfs des membres inférieurs" }],
     captionAr: "تلف الألياف العصبية الطرفية (غالباً بسبب السكري) يسبب تنميلاً وحرقاناً في القدمين وفقدان الإحساس، فيصبح الجلد عرضة للجروح والقرح دون شعور.",
     captionFr: "L'atteinte des fibres nerveuses périphériques (souvent liée au diabète) provoque fourmillements, brûlures et perte de sensibilité des pieds : la peau devient vulnérable aux plaies et ulcères indolores.",
     vitals: [
@@ -180,7 +183,7 @@ window.GERI_SIM = {
   },
   "gout": {
     organs: [], pulse: { bpm: 78, breath: 16 },
-    spots: [{ pos: [0.06, -0.965, 0.085], ar: "مفصل إبهام القدم", fr: "Articulation du gros orteil" }],
+    spots: [{ pos: [0.06, -0.965, 0.085], organ: "joints", ar: "مفصل إبهام القدم", fr: "Articulation du gros orteil" }],
     captionAr: "ارتفاع حمض اليوريك في الدم يؤدي إلى ترسب بلوراته في المفاصل، فتشتعل فيها نوبة ألم حاد وتورم واحمرار، وغالباً تبدأ بإبهام القدم.",
     captionFr: "L'excès d'acide urique sanguin fait cristalliser ses sels dans les articulations : une crise inflammatoire aiguë s'y déclare (douleur, gonflement, rougeur), souvent au gros orteil d'abord.",
     vitals: [
@@ -203,7 +206,7 @@ window.GERI_SIM = {
   /* ================= MSK ================= */
   "osteoarthritis": {
     organs: ["joints"], pulse: { bpm: 74, breath: 16 },
-    spots: [{ pos: [0.095, -0.46, 0.06], ar: "غضروف الركبة", fr: "Cartilage du genou" }],
+    spots: [{ pos: [0.095, -0.46, 0.06], organ: "joints", ar: "غضروف الركبة", fr: "Cartilage du genou" }],
     captionAr: "تآكل الغضروف المفصلي مع العمر والضغط المتكرر يسبب احتكاك العظم بالعظم، فيظهر ألم ميكانيكي يزداد مع الحركة والتيبس الصباحي القصير.",
     captionFr: "L'usure du cartilage articulaire liée à l'âge et aux contraintes répétées entraîne un frottement os contre os : douleur mécanique aggravée par le mouvement et raideur matinale brève.",
     vitals: [
@@ -214,7 +217,7 @@ window.GERI_SIM = {
   },
   "rheumatoid": {
     organs: ["joints"], pulse: { bpm: 82, breath: 16 },
-    spots: [{ pos: [0.325, 0.06, 0.03], ar: "التهاب مفاصل اليد", fr: "Synovite des mains" }],
+    spots: [{ pos: [0.325, 0.06, 0.03], organ: "joints", ar: "التهاب مفاصل اليد", fr: "Synovite des mains" }],
     captionAr: "هجوم مناعي ذاتي يستهدف الغشاء الزلالي في المفاصل، فيحدث التهاب مزمن متماثل وتورم وتآكل للمفاصل وتيبس صباحي طويل قد يصيب الرئة والعين أيضاً.",
     captionFr: "Une attaque auto-immune vise la membrane synoviale des articulations : inflammation chronique symétrique, gonflement, érosion articulaire et raideur matinale prolongée, avec atteinte possible des poumons et des yeux.",
     vitals: [
@@ -226,8 +229,8 @@ window.GERI_SIM = {
   "sarcopenia": {
     organs: [], pulse: { bpm: 70, breath: 16 },
     spots: [
-      { pos: [0.09, -0.22, 0.075], ar: "كتلة عضلات الفخذ", fr: "Masse musculaire des cuisses" },
-      { pos: [-0.27, 0.52, 0.035], ar: "عضلات الذراع", fr: "Muscles du bras" }
+      { pos: [0.09, -0.22, 0.075], organ: "muscle", ar: "كتلة عضلات الفخذ", fr: "Masse musculaire des cuisses" },
+      { pos: [-0.27, 0.52, 0.035], organ: "muscle", ar: "عضلات الذراع", fr: "Muscles du bras" }
     ],
     captionAr: "فقدان تدريجي لكتلة العضلات وقوتها مع التقدم بالعمر يقلل القدرة الوظيفية وسرعة المشي، ويرتبط بالسقوط والوهن وضعف التحكم بالسكري.",
     captionFr: "La perte progressive de masse et de force musculaires avec l'âge réduit les capacités fonctionnelles et la vitesse de marche, et favorise chutes, fragilité et moins bon contrôle du diabète.",
@@ -239,7 +242,7 @@ window.GERI_SIM = {
   },
   "falls": {
     organs: ["brain", "ear"], pulse: { bpm: 78, breath: 18 },
-    spots: [{ pos: [0.095, -0.3, 0.075], ar: "ضعف عضلات الساقين", fr: "Faiblesse des jambes" }],
+    spots: [{ pos: [0.095, -0.3, 0.075], organ: "muscle", ar: "ضعف عضلات الساقين", fr: "Faiblesse des jambes" }],
     captionAr: "تفاعل ضعف العضلات والتوازن وهبوط الضغط عند الوقوف والرؤية والأدوية المهدئة مع مخاطر البيئة (البلاط، الإضاءة، العوائق) يجعل السقوط حدثاً متعدد الأسباب وشديد الخطورة.",
     captionFr: "L'association d'une faiblesse musculaire, de troubles de l'équilibre, d'une hypotension orthostatique, de troubles visuels et de médicaments sédatifs, avec les risques de l'environnement (sol, éclairage, obstacles), fait de la chute un événement multifactoriel redoutable.",
     vitals: [
@@ -272,7 +275,7 @@ window.GERI_SIM = {
   },
   "pneumonia": {
     organs: ["lungs"], pulse: { bpm: 100, breath: 28 },
-    spots: [{ pos: [-0.075, 0.55, 0.065], ar: "التهاب في الحويصلات الرئوية", fr: "Foyer alvéolaire infecté" }],
+    spots: [{ pos: [-0.075, 0.55, 0.065], organ: "lungs", ar: "التهاب في الحويصلات الرئوية", fr: "Foyer alvéolaire infecté" }],
     captionAr: "وصول جراثيم إلى الحويصلات الرئوية يشعل التهاباً ويملؤها بالسوائل والقيح، فيتأثر تبادل الغازات وترتفع الحرارة ويتسارع التنفس والقلب.",
     captionFr: "Des germes atteignent les alvéoles pulmonaires et déclenchent une inflammation avec remplissage par du liquide et du pus : les échanges gazeux s'altèrent, la fièvre monte, la respiration et le cœur s'accélèrent.",
     vitals: [
@@ -283,7 +286,7 @@ window.GERI_SIM = {
   },
   "sleep-apnea": {
     organs: ["lungs", "brain"], pulse: { bpm: 84, breath: 14 },
-    spots: [{ pos: [0, 0.775, 0.05], ar: "انسداد المجرى الهوائي", fr: "Obstruction des voies aériennes" }],
+    spots: [{ pos: [0, 0.775, 0.05], organ: "lungs", ar: "انسداد المجرى الهوائي", fr: "Obstruction des voies aériennes" }],
     captionAr: "ارتخاء عضلات البلعوم أثناء النوم يغلق المجرى الهوائي مراراً، فينقطع التنفس ثوانيَ ثم يستيقظ الدماغ جزئياً ليعيده، فيتقطع النوم ويهبط الأكسجين.",
     captionFr: "Le relâchement des muscles du pharynx pendant le sommeil ferme à répétition les voies aériennes : la respiration s'arrête quelques secondes, le cerveau se réveille brièvement pour la reprendre — sommeil fragmenté et chutes d'oxygène.",
     vitals: [
@@ -306,7 +309,7 @@ window.GERI_SIM = {
   },
   "gerd": {
     organs: ["stomach"], pulse: { bpm: 76, breath: 16 },
-    spots: [{ pos: [0.012, 0.585, 0.045], ar: "المريء", fr: "Œsophage" }],
+    spots: [{ pos: [0.012, 0.585, 0.045], organ: "stomach", ar: "المريء", fr: "Œsophage" }],
     captionAr: "ضعف العضلة العاصرة السفلية للمريء يسمح بارتجاع حمض المعدة إلى المريء، فيسبب حرقة خلف القص تزداد بعد الطعام وعند الاستلقاء.",
     captionFr: "La faiblesse du sphincter inférieur de l'œsophage laisse remonter l'acide gastrique dans l'œsophage : brûlures rétrosternales majorées après les repas et en position couchée.",
     vitals: [
@@ -317,7 +320,7 @@ window.GERI_SIM = {
   },
   "peptic-ulcer": {
     organs: ["stomach"], pulse: { bpm: 80, breath: 16 },
-    spots: [{ pos: [0.05, 0.47, 0.075], ar: "قرحة المعدة", fr: "Ulcère gastrique" }],
+    spots: [{ pos: [0.05, 0.47, 0.075], organ: "stomach", ar: "قرحة المعدة", fr: "Ulcère gastrique" }],
     captionAr: "اختلال التوازن بين حمض المعدة والطبقة الواقية للمخاطة (غالباً بفعل جرثومة المعدة أو مضادات الالتهاب) يحفر قرحة في جدار المعدة أو الإثنا عشر تسبب ألماً حارقاً وقد تنزف.",
     captionFr: "Le déséquilibre entre l'acide gastrique et la barrière muqueuse (souvent dû à Helicobacter pylori ou aux AINS) creuse un ulcère dans la paroi de l'estomac ou du duodénum : douleur cuisante, avec risque d'hémorragie.",
     vitals: [
@@ -360,7 +363,7 @@ window.GERI_SIM = {
   },
   "uti": {
     organs: ["bladder"], pulse: { bpm: 92, breath: 18 },
-    spots: [{ pos: [0, 0.175, 0.06], ar: "التهاب المثانة", fr: "Inflammation de la vessie" }],
+    spots: [{ pos: [0, 0.175, 0.06], organ: "bladder", ar: "التهاب المثانة", fr: "Inflammation de la vessie" }],
     captionAr: "صعود الجراثيم من منطقة الحوض عبر الإحليل إلى المثانة يهيّج جدارها، فيسبب حرقة وتبولاً متكرراً وعكراً، وقد يصعد إلى الكلى خاصة عند المسنين.",
     captionFr: "La remontée de germes de la région périnéale par l'urètre irrite la paroi vésicale : brûlures, envies fréquentes, urines troubles, avec risque de diffusion aux reins, surtout chez le senior.",
     vitals: [
@@ -391,7 +394,7 @@ window.GERI_SIM = {
   },
   "erectile": {
     organs: ["vessels"], pulse: { bpm: 74, breath: 16 },
-    spots: [{ pos: [0, 0.015, 0.08], ar: "الأوعية الدموية للعضو", fr: "Vaisseaux érectiles" }],
+    spots: [{ pos: [0, 0.015, 0.08], organ: "vessels", ar: "الأوعية الدموية للعضو", fr: "Vaisseaux érectiles" }],
     captionAr: "الانتصاب عملية وعائية عصبية: تضيّق الشرايين وأمراض الأوعية الصغيرة وخلل الأعصاب أو الهرمونات وبعض الأدوية تمنع امتلاء الجسم الكهفي بالدم الكافي.",
     captionFr: "L'érection est un phénomène vasculaire et nerveux : le rétrécissement artériel, l'atteinte des petites artères, des nerfs ou des hormones et certains médicaments empêchent le remplissage suffisant des corps caverneux.",
     vitals: [
@@ -457,8 +460,8 @@ window.GERI_SIM = {
   "pressure-ulcers": {
     organs: [], pulse: { bpm: 84, breath: 18 },
     spots: [
-      { pos: [0, 0.115, -0.105], ar: "قرحة العجز (أسفل الظهر)", fr: "Escarre sacrée" },
-      { pos: [0.095, -0.975, -0.045], ar: "قرحة الكعب", fr: "Escarre du talon" }
+      { pos: [0, 0.115, -0.105], organ: "skin", ar: "قرحة العجز (أسفل الظهر)", fr: "Escarre sacrée" },
+      { pos: [0.095, -0.975, -0.045], organ: "skin", ar: "قرحة الكعب", fr: "Escarre du talon" }
     ],
     captionAr: "الضغط المستمر على الجلد فوق النتوءات العظمية (العجز، الورك، الكعب) مع قلة الحركة وسوء التغذية يقطع تروية الجلد، فتتكون قرحة قد تتعمق وتلتهب.",
     captionFr: "La pression prolongée sur la peau au-dessus des reliefs osseux (sacrum, hanche, talon), associée à l'immobilité et à la dénutrition, interrompt la perfusion cutanée : une escarre se creuse et peut s'infecter.",
@@ -471,9 +474,9 @@ window.GERI_SIM = {
   "shingles": {
     organs: ["spine"], pulse: { bpm: 88, breath: 18 },
     spots: [
-      { pos: [0.085, 0.43, 0.085], ar: "طفح جلدي على مسار العصب", fr: "Éruption sur le trajet nerveux" },
-      { pos: [-0.105, 0.37, 0.05], ar: "", fr: "" },
-      { pos: [0.11, 0.33, 0.045], ar: "", fr: "" }
+      { pos: [0.085, 0.43, 0.085], organ: "skin", ar: "طفح جلدي على مسار العصب", fr: "Éruption sur le trajet nerveux" },
+      { pos: [-0.105, 0.37, 0.05], organ: "skin", ar: "", fr: "" },
+      { pos: [0.11, 0.33, 0.045], organ: "skin", ar: "", fr: "" }
     ],
     captionAr: "إعادة تنشيط فيروس الحماق (الجديري المائي) الكامن في العصب بعد سنوات يسبب التهاباً عصبياً مؤلماً يتبعه طفح حويصلي مؤلم على جانب واحد من الجسم.",
     captionFr: "La réactivation du virus de la varicelle, resté latent dans un ganglion nerveux, provoque une inflammation nerveuse douloureuse suivie d'une éruption vésiculeuse unilatérale.",
@@ -505,7 +508,7 @@ window.GERI_SIM = {
   },
   "frailty": {
     organs: ["brain"], pulse: { bpm: 68, breath: 18 },
-    spots: [{ pos: [0.09, -0.22, 0.075], ar: "ضعف العضلات", fr: "Faiblesse musculaire" }],
+    spots: [{ pos: [0.09, -0.22, 0.075], organ: "muscle", ar: "ضعف العضلات", fr: "Faiblesse musculaire" }],
     captionAr: "هشاشة متعددة الأجهزة: ضعف العضلات والطاقة والمقاومة للضغوط مع التهاب مزمن منخفض الدرجة، تجعل المسنّ عرضة للسقوط والكسر والهذيان وفقدان الاستقلالية عند أي مرض بسيط.",
     captionFr: "Une vulnérabilité multi-systémique : faiblesse musculaire, baisse d'énergie et de réserves, inflammation chronique de bas grade — exposant le senior aux chutes, fractures, confusion et perte d'autonomie au moindre stress.",
     vitals: [
@@ -517,9 +520,9 @@ window.GERI_SIM = {
   "cancer-screening": {
     organs: ["intestines"], pulse: { bpm: 72, breath: 16 },
     spots: [
-      { pos: [-0.075, 0.585, 0.07], ar: "الرئة", fr: "Poumon" },
-      { pos: [0.05, 0.22, 0.075], ar: "القولون", fr: "Côlon" },
-      { pos: [0, 0.11, 0.06], ar: "البروستات", fr: "Prostate" }
+      { pos: [-0.075, 0.585, 0.07], organ: "lungs", ar: "الرئة", fr: "Poumon" },
+      { pos: [0.05, 0.22, 0.075], organ: "intestines", ar: "القولون", fr: "Côlon" },
+      { pos: [0, 0.11, 0.06], organ: "prostate", ar: "البروستات", fr: "Prostate" }
     ],
     captionAr: "الفحص الدوري المبكر (القولون، الثدي، عنق الرحم، الرئة، البروستات حسب العمر والخطورة) يكشف الأورام قبل انتشارها، حين يكون العلاج أبسط وفرص الشفاء أعلى.",
     captionFr: "Le dépistage précoce et régulier (côlon, sein, col de l'utérus, poumon, prostate selon l'âge et le risque) détecte les cancers avant leur extension, quand le traitement est plus simple et les chances de guérison meilleures.",

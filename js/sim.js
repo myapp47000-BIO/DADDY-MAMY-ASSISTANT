@@ -469,7 +469,24 @@ function makeGlowTexture() {
 }
 
 /* ====================== world ====================== */
-function buildWorld(cfg, lang, labelsDict, labelsEl, reduced) {
+function trIn(lang, key) {
+  var d = (window.I18N && (window.I18N[lang] || window.I18N.ar)) || {};
+  if (d[key] != null) return d[key];
+  var a = (window.I18N && window.I18N.ar) || {};
+  return a[key] != null ? a[key] : '';
+}
+function fmtStr(s, o) {
+  return String(s == null ? '' : s).replace(/\{(\w+)\}/g, function (m, k) { return o && o[k] != null ? o[k] : m; });
+}
+
+var ORGAN_ACCENTS = {
+  heart: '#ff5c6b', brain: '#c79bff', lungs: '#5ad1ff', stomach: '#ffa94d', pancreas: '#facc15',
+  kidneys: '#ff7a6b', bladder: '#ffd43b', prostate: '#ff9f5a', thyroid: '#ff8098', intestines: '#ffa94d',
+  vessels: '#ff5c5c', spine: '#ffe08a', joints: '#93c5fd', eyes: '#e879f9', ear: '#f0abfc',
+  muscle: '#ff7a7a', skin: '#ff9f7a', nerves: '#ffd166'
+};
+
+function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(28, 0.8, 0.1, 40);
   camera.position.set(0, 0.04, 4.95);
@@ -541,13 +558,31 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced) {
   root.add(markersGroup);
   var markers = [];
   var labelItems = [];
-  function addLabel(anchor, text) {
-    if (!text || !labelsEl) return;
-    var el = document.createElement('span');
-    el.className = 'sim-label';
+  var spots = [];
+  var organHits = [];
+  function organLabel(id) {
+    var l = labelsDict[id];
+    return l ? (lang === 'fr' ? l.fr : l.ar) : id;
+  }
+  function addLabel(anchor, text, opts) {
+    if (!text || !labelsEl) return null;
+    opts = opts || {};
+    var el;
+    if (opts.onClick) {
+      el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'sim-label is-link' + (opts.cls ? ' ' + opts.cls : '');
+      if (opts.ariaLabel) el.setAttribute('aria-label', opts.ariaLabel);
+      if (opts.title) el.title = opts.title;
+      el.addEventListener('click', function (e) { e.stopPropagation(); opts.onClick(el); });
+    } else {
+      el = document.createElement('span');
+      el.className = 'sim-label';
+    }
     el.textContent = text;
     labelsEl.appendChild(el);
     labelItems.push({ el: el, anchor: anchor });
+    return el;
   }
   function addRing(pos, accent, rate) {
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringTex, color: accent, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
@@ -563,9 +598,18 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced) {
     markers.push({ sp: sp, dot: dot, rate: rate, phase: markers.length * 1.3 });
   }
   actives.forEach(function (b) {
-    var lab = labelsDict[b.id];
-    var text = lab ? (lang === 'fr' ? lab.fr : lab.ar) : '';
-    addLabel(b.label, text);
+    var text = organLabel(b.id);
+    var elRef = { el: null };
+    var organBtn = addLabel(b.label, text, {
+      cls: 'is-organ',
+      ariaLabel: text ? fmtStr(trIn(lang, 'organOpenAria'), { name: text }) : '',
+      title: trIn(lang, 'organBadge'),
+      onClick: function () { if (api && api.openOrgan) api.openOrgan(b.id, null, elRef.el); }
+    });
+    elRef.el = organBtn;
+    (b.rings || []).forEach(function (r) {
+      organHits.push({ pos: r, organ: b.id, text: null });
+    });
     var rate = b.pulse === 'heart' ? Math.max(1.0, Math.min(2.2, (cfg.pulse && cfg.pulse.bpm || 76) / 60)) : 0.85;
     (b.rings || []).forEach(function (r) { addRing(r, b.accent, rate); });
     // internal glow light
@@ -578,8 +622,18 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced) {
     if (!s || !s.pos) return;
     var pos = v3(s.pos[0], s.pos[1], s.pos[2]);
     addRing(pos, 0xff5c6b, 1.05);
-    var text = lang === 'fr' ? s.fr : s.ar;
-    if (text) addLabel(v3(s.pos[0], s.pos[1], s.pos[2] + 0.02), text);
+    var organ = s.organ || (cfg.organs && cfg.organs[0]) || 'heart';
+    var organName = organLabel(organ);
+    var text = (lang === 'fr' ? s.fr : s.ar) || organName;
+    spots.push({ pos: pos, organ: organ, text: text });
+    var ref = { el: null };
+    var btn = addLabel(v3(s.pos[0], s.pos[1], s.pos[2] + 0.02), text, {
+      cls: 'is-spot',
+      ariaLabel: fmtStr(trIn(lang, 'organOpenSpotAria'), { organ: organName, name: text }),
+      title: trIn(lang, 'organBadge'),
+      onClick: function () { if (api && api.openOrgan) api.openOrgan(organ, text, ref.el); }
+    });
+    ref.el = btn;
   });
 
   var st = {
@@ -701,6 +755,7 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced) {
 
   return {
     scene: scene, camera: camera, root: root, state: st, update: update, baseY: baseY, t0: t0,
+    spots: spots, organHits: organHits,
     setSize: function (w, h) { st.w = w; st.h = h; camera.aspect = w / h; camera.updateProjectionMatrix(); }
   };
 }
@@ -745,7 +800,84 @@ function mount(stage, disease, lang) {
   var W = null;
   var ro = null, io = null;
 
+  var organOverlay = document.createElement('div');
+  organOverlay.className = 'organ-view';
+  organOverlay.hidden = true;
+  stage.appendChild(organOverlay);
+  var organOpen = false, organTrigger = null;
+  inst.isOrganOpen = function () { return organOpen; };
+  inst.closeOrgan = closeOrgan;
+  inst.openOrgan = openOrgan;
+
+  function openOrgan(organId, lesionText, triggerEl) {
+    if (organOpen) return;
+    var O = window.RafiqOrgan3D;
+    if (!O || !O.has(organId)) return;
+    var lab = labelsDict[organId];
+    var organName = lab ? (lang === 'fr' ? lab.fr : lab.ar) : organId;
+    organTrigger = triggerEl || null;
+    organOpen = true;
+    organOverlay.hidden = false;
+    organOverlay.classList.add('is-open');
+    stage.classList.add('organ-open');
+    stop();
+    var ok = false;
+    try {
+      ok = O.open(organOverlay, {
+        THREE: THREE,
+        organ: organId,
+        diseaseId: disease && disease.id,
+        lang: lang,
+        accent: ORGAN_ACCENTS[organId] || '#6ff0dc',
+        bpm: (cfg.pulse && cfg.pulse.bpm) || 76,
+        irregular: !!(cfg.pulse && cfg.pulse.irregular),
+        breath: (cfg.pulse && cfg.pulse.breath) || 16,
+        reduced: reduced,
+        labels: {
+          organ: organName,
+          lesion: lesionText || organName,
+          badge: trIn(lang, 'organBadge'),
+          hint: trIn(lang, 'organHint'),
+          back: trIn(lang, 'organBack'),
+          close: trIn(lang, 'organClose'),
+          auto: trIn(lang, 'organAuto'),
+          reset: trIn(lang, 'organReset'),
+          fallbackTitle: trIn(lang, 'simFallbackTitle'),
+          fallbackText: trIn(lang, 'simFallbackText')
+        },
+        onClose: function () { closeOrgan(); }
+      });
+    } catch (err) { ok = false; }
+    if (!ok) {
+      try { O.close(); } catch (e) {}
+      organOpen = false;
+      organTrigger = null;
+      organOverlay.classList.remove('is-open');
+      organOverlay.hidden = true;
+      stage.classList.remove('organ-open');
+      start();
+    }
+  }
+
+  function closeOrgan() {
+    if (!organOpen) return;
+    organOpen = false;
+    try { if (window.RafiqOrgan3D) window.RafiqOrgan3D.close(); } catch (e) {}
+    organOverlay.classList.remove('is-open');
+    organOverlay.hidden = true;
+    stage.classList.remove('organ-open');
+    var trig = organTrigger;
+    organTrigger = null;
+    start();
+    if (trig && document.contains && document.contains(trig)) {
+      try { trig.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
   function disposeFn() {
+    if (organOpen) { organOpen = false; try { if (window.RafiqOrgan3D) window.RafiqOrgan3D.close(); } catch (e) {} }
+    if (organOverlay && organOverlay.parentNode) { try { organOverlay.parentNode.removeChild(organOverlay); } catch (e) {} }
+    if (stage) stage.classList.remove('organ-open');
     running = false;
     if (raf) cancelAnimationFrame(raf);
     try { ac.abort(); } catch (e) {}
@@ -792,7 +924,7 @@ function mount(stage, disease, lang) {
     return;
   }
 
-  W = buildWorld(cfg, lang, labelsDict, labelsEl, reduced);
+  W = buildWorld(cfg, lang, labelsDict, labelsEl, reduced, { openOrgan: openOrgan });
   var st = W.state;
 
   function resize() {
@@ -814,19 +946,52 @@ function mount(stage, disease, lang) {
 
   // pointer interaction
   var nowSec = function () { return (performance.now() - W.t0) / 1000; };
+  function hitMarker(cx, cy, rad) {
+    if (!W || !canvas) return null;
+    var rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    var px = cx - rect.left, py = cy - rect.top;
+    W.root.updateMatrixWorld(true);
+    W.camera.updateMatrixWorld(true);
+    var tv = new THREE.Vector3();
+    function nearest(list, r) {
+      var best = null, bd = r * r;
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i];
+        tv.copy(it.pos).applyMatrix4(W.root.matrixWorld).project(W.camera);
+        if (tv.z > 1 || tv.z < -1) continue;
+        var sx = (tv.x * 0.5 + 0.5) * rect.width, sy = (-tv.y * 0.5 + 0.5) * rect.height;
+        var d2 = (sx - px) * (sx - px) + (sy - py) * (sy - py);
+        if (d2 <= bd) { bd = d2; best = it; }
+      }
+      return best;
+    }
+    var sp = nearest(W.spots || [], rad);
+    if (sp) return { organ: sp.organ, text: sp.text };
+    var og = nearest(W.organHits || [], rad * 0.85);
+    if (og) return { organ: og.organ, text: og.text };
+    return null;
+  }
   if (canvas) {
     canvas.addEventListener('pointerdown', function (e) {
       if (e.button != null && e.button !== 0 && e.pointerType === 'mouse') return;
-      st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      st.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: 0, t: performance.now() };
       st.velY = 0;
       st.lastInteract = nowSec();
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
       canvas.classList.add('dragging');
+      canvas.classList.remove('can-open');
     }, { signal: ac.signal });
     canvas.addEventListener('pointermove', function (e) {
-      if (!st.drag || e.pointerId !== st.drag.id) return;
+      if (!st.drag || e.pointerId !== st.drag.id) {
+        if (e.pointerType === 'mouse' && !st.drag) {
+          canvas.classList.toggle('can-open', !!hitMarker(e.clientX, e.clientY, 26));
+        }
+        return;
+      }
       var dx = e.clientX - st.drag.x, dy = e.clientY - st.drag.y;
       st.drag.x = e.clientX; st.drag.y = e.clientY;
+      st.drag.moved = Math.max(st.drag.moved, Math.abs(e.clientX - st.drag.sx) + Math.abs(e.clientY - st.drag.sy));
       var dRot = dx * 0.0095;
       st.rotY += dRot;
       st.velY = dRot * 32;
@@ -835,13 +1000,19 @@ function mount(stage, disease, lang) {
     }, { signal: ac.signal });
     var endDrag = function (e) {
       if (st.drag && e.pointerId === st.drag.id) {
+        var d = st.drag;
         st.drag = null;
         st.lastInteract = nowSec();
         canvas.classList.remove('dragging');
+        if (e.type === 'pointerup' && d.moved < 9 && performance.now() - d.t < 800) {
+          var hit = hitMarker(e.clientX, e.clientY, e.pointerType === 'mouse' ? 28 : 42);
+          if (hit) openOrgan(hit.organ, hit.text, null);
+        }
       }
     };
     canvas.addEventListener('pointerup', endDrag, { signal: ac.signal });
     canvas.addEventListener('pointercancel', endDrag, { signal: ac.signal });
+    canvas.addEventListener('pointerleave', function () { canvas.classList.remove('can-open'); }, { signal: ac.signal });
   }
 
   function frame(now) {
@@ -860,6 +1031,7 @@ function mount(stage, disease, lang) {
     vit.draw(t);
   }
   function start() {
+    if (organOpen) return;
     if (running || reduced) { if (reduced && !st.drawnOnce) { st.drawnOnce = true; W.update(0.016, 0.4); renderer.render(W.scene, W.camera); } return; }
     running = true;
     lastNow = 0;
@@ -872,7 +1044,7 @@ function mount(stage, disease, lang) {
   }
   if ('IntersectionObserver' in window) {
     io = new IntersectionObserver(function (ents) {
-      if (ents[0].isIntersecting && !document.hidden) start(); else stop();
+      if (ents[0].isIntersecting && !document.hidden && !organOpen) start(); else if (!organOpen) stop();
     }, { threshold: 0.05 });
     io.observe(stage);
   } else start();
@@ -893,4 +1065,15 @@ function mount(stage, disease, lang) {
   }
 }
 
-window.RafiqSim = { mount: mount, destroy: destroy, version: '2.1.0' };
+window.RafiqSim = {
+  mount: mount,
+  destroy: destroy,
+  version: '2.2.0',
+  isOrganOpen: function () { return !!(activeInstance && activeInstance.isOrganOpen && activeInstance.isOrganOpen()); },
+  closeOrgan: function () { if (activeInstance && activeInstance.closeOrgan) activeInstance.closeOrgan(); },
+  openOrgan: function (organId, lesionText) {
+    if (activeInstance && activeInstance.isOrganOpen && activeInstance.isOrganOpen()) return false;
+    if (activeInstance && activeInstance.openOrgan) { activeInstance.openOrgan(organId, lesionText, null); return window.RafiqOrgan3D && window.RafiqOrgan3D.isOpen ? window.RafiqOrgan3D.isOpen() : false; }
+    return false;
+  }
+};

@@ -330,9 +330,11 @@
     }).join('');
   }
   function stageInnerHTML(d) {
+    var cfg = window.GERI_SIM && window.GERI_SIM[d.id];
+    var hintKey = cfg && cfg.spots && cfg.spots.length ? 'simHintTap' : 'simHint';
     return '<canvas class="sim-canvas" role="img" aria-label="' + esc(t('simCanvasAria', { name: loc(d).name })) + '"></canvas>' +
-      '<div class="sim-labels" aria-hidden="true"></div>' +
-      '<div class="sim-hint">' + icon('rotate', 14) + '<span>' + esc(t('simHint')) + '</span></div>' +
+      '<div class="sim-labels"></div>' +
+      '<div class="sim-hint">' + icon('rotate', 14) + '<span>' + esc(t(hintKey)) + '</span></div>' +
       '<div class="sim-fallback" hidden><strong>' + esc(t('simFallbackTitle')) + '</strong><span>' + esc(t('simFallbackText')) + '</span></div>';
   }
   function simCaption(cfg) {
@@ -949,6 +951,11 @@
     window.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!$('#installModal').hidden) { closeInstall(); return; }
+        if (window.RafiqSim && typeof window.RafiqSim.isOrganOpen === 'function' && window.RafiqSim.isOrganOpen()) {
+          window.RafiqSim.closeOrgan();
+          e.preventDefault();
+          return;
+        }
         if ($('#sideMenu').classList.contains('open')) { closeDrawer(); return; }
         if (!$('#viewDetail').hidden) { location.hash = '#/'; return; }
       }

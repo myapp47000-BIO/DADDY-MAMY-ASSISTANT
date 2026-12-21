@@ -23,8 +23,8 @@ KS_PASS_FILE = os.path.join(ANDROID, 'keystore', 'password.txt')
 KS_ALIAS = 'rafiq'
 OUT = os.path.join(ROOT, 'download', 'rafiq-almusin.apk')
 
-VERSION_NAME = '2.1.1'
-VERSION_CODE = '4'
+VERSION_NAME = '2.2.0'
+VERSION_CODE = '5'
 
 
 def die(msg):

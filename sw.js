@@ -1,7 +1,7 @@
 /* رفيق المسنّ — Service Worker: تخزين مؤقت شامل للعمل دون اتصال */
 'use strict';
 
-var VERSION = '2.1.1';
+var VERSION = '2.2.0';
 var CACHE = 'rafiq-almusin-v' + VERSION;
 
 var ASSETS = [
@@ -32,6 +32,7 @@ var ASSETS = [
   './js/data/fr/senses.fr.js',
   './js/data/fr/geriatric.fr.js',
   './js/sim-data.js',
+  './js/organ-3d.js',
   './js/sim.js',
   './js/vendor/three.module.min.js',
   './icons/icon-192.png',
