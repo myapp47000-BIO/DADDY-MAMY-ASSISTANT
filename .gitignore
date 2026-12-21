@@ -1,0 +1,12 @@
+# مخرجات بناء تطبيق أندرويد (تُولَّد بواسطة scripts/build_apk.py)
+android/build/
+android/assets/
+android/gen/
+*.idsig
+
+# مفتاح توقيع APK السري — لا يُرفع إلى المستودع
+android/keystore/
+
+# ملفات كاش بايثون
+__pycache__/
+*.pyc
