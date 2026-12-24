@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public String version() {
-      return "2.2.0";
+      return "2.3.0";
     }
   }
 

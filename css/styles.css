@@ -2511,3 +2511,59 @@ html[dir="ltr"] .card-en, html[dir="ltr"] .detail-en, html[dir="ltr"] .sv-en, ht
   .sim-label.is-spot::before,
   .organ-kicker::before { animation: none; }
 }
+
+/* ===== v5: طبقات الجسم التشريحية (الجلد / العضلات / الهيكل العظمي) وأدوات العرض ===== */
+.sim-layers {
+  position: absolute;
+  top: 10px;
+  inset-inline-start: 10px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  max-width: calc(100% - 20px);
+  pointer-events: none;
+}
+.sim-layers[hidden] { display: none; }
+.sim-layer {
+  pointer-events: auto;
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 240, 220, .34);
+  background: rgba(6, 26, 24, .78);
+  color: #c8f3ec;
+  font: inherit;
+  font-size: .74rem;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sim-layer:hover { border-color: rgba(111, 240, 220, .85); color: #ffffff; }
+.sim-layer:active { transform: scale(.96); }
+.sim-layer:focus-visible { outline: 2px solid #6ff0dc; outline-offset: 2px; }
+.sim-layer.is-active {
+  background: linear-gradient(180deg, #14a893, #0c7c6b);
+  border-color: #8ef5e6;
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(12, 124, 107, .45);
+}
+.sim-layer.sim-reset { padding: 4px 8px; }
+.sim-layer.sim-reset svg { display: block; }
+.sim-stage.organ-open .sim-layers { visibility: hidden; }
+@media (max-width: 480px) {
+  .sim-layers { top: 8px; inset-inline-start: 8px; gap: 4px; }
+  .sim-layer { min-height: 28px; padding: 3px 9px; font-size: .68rem; }
+  .sim-layer.sim-reset { padding: 3px 7px; }
+}
