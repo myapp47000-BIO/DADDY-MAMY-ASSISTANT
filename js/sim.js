@@ -141,21 +141,21 @@ var ORGAN_BUILDERS = {
     var g = new THREE.Group();
     var anchor = v3(0.032, 0.578, 0.045);
     g.position.copy(anchor);
-    var m = organMat(0xdd2640, 0xff2f52, 0.55, 0.32);
+    var m = organMat(0xa3262e, 0x5a1014, 0.22, 0.42);
     g.add(ell(m, 0.004, -0.006, 0.004, 0.050, 0.056, 0.044, 0, 0, 0.32));
     g.add(ell(m, 0.020, 0.000, 0.012, 0.034, 0.044, 0.034, 0, 0, 0.30));
     g.add(ell(m, -0.026, 0.034, 0.000, 0.029, 0.028, 0.028));
     g.add(ell(m, 0.020, 0.040, -0.004, 0.027, 0.025, 0.027));
     g.add(ell(m, 0.024, -0.050, 0.010, 0.024, 0.032, 0.024, 0, 0, -0.30));
-    var m2 = organMat(0xe85566, 0xff5a6a, 0.40, 0.35);
+    var m2 = organMat(0xbd3a40, 0x64161a, 0.18, 0.40);
     g.add(tube(m2, [[-0.002, 0.042, 0.0], [-0.010, 0.070, -0.006], [0.004, 0.088, -0.016], [0.024, 0.078, -0.022]], 0.011, 8));
-    return { id: 'heart', group: g, mats: [matRef(m, 0.55), matRef(m2, 0.40)], label: v3(0.028, 0.600, 0.075), rings: [v3(0.032, 0.586, 0.075)], accent: 0xff4d6d, pulse: 'heart' };
+    return { id: 'heart', group: g, mats: [matRef(m, 0.22), matRef(m2, 0.18)], label: v3(0.028, 0.600, 0.075), rings: [v3(0.032, 0.586, 0.075)], accent: 0xff4d6d, pulse: 'heart' };
   },
   brain: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.895, 0.0);
     g.position.copy(anchor);
-    var m = organMat(0xf0a3b8, 0xff7fa3, 0.40, 0.50);
+    var m = organMat(0xd8a89e, 0x5c3a34, 0.10, 0.55);
     var geo = new THREE.IcosahedronGeometry(0.066, 4);
     var pos = geo.attributes.position;
     for (var i = 0; i < pos.count; i++) {
@@ -167,94 +167,94 @@ var ORGAN_BUILDERS = {
     var cerebrum = new THREE.Mesh(geo, m);
     cerebrum.position.set(0, 0.002, 0);
     g.add(cerebrum);
-    var m2 = organMat(0xe58fa8, 0xff6f96, 0.32, 0.55);
+    var m2 = organMat(0xc4928a, 0x50302c, 0.08, 0.58);
     g.add(ell(m2, 0, -0.043, -0.040, 0.030, 0.022, 0.026));
     g.add(tube(m2, [[0, -0.03, -0.012], [0, -0.058, -0.012], [0, -0.082, -0.004]], 0.011, 8));
-    return { id: 'brain', group: g, mats: [matRef(m, 0.40), matRef(m2, 0.32)], label: v3(0, 0.918, 0.06), rings: [v3(0, 0.905, 0.098)], accent: 0xd8a4ff, pulse: 'soft' };
+    return { id: 'brain', group: g, mats: [matRef(m, 0.10), matRef(m2, 0.08)], label: v3(0, 0.918, 0.06), rings: [v3(0, 0.905, 0.098)], accent: 0xd8a4ff, pulse: 'soft' };
   },
   lungs: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.585, 0.0);
     g.position.copy(anchor);
-    var m = organMat(0xf08fa3, 0xff6f8f, 0.32, 0.55);
-    var m2 = organMat(0xe2c4b8, 0xffc9b0, 0.25, 0.50);
+    var m = organMat(0xd9a19c, 0x5c2f2e, 0.10, 0.58);
+    var m2 = organMat(0xd8c4b0, 0x4a3a30, 0.08, 0.55);
     [-1, 1].forEach(function (s) {
       g.add(ell(m, s * 0.074, 0.012, 0.004, 0.050, 0.068, 0.036, 0, 0, s * 0.08));
       g.add(ell(m, s * 0.082, -0.050, 0.000, 0.055, 0.060, 0.040, 0, 0, s * 0.10));
       g.add(tube(m2, [[0, 0.085, 0.0], [s * 0.02, 0.06, 0.0], [s * 0.05, 0.035, 0.0]], 0.010, 7));
     });
     g.add(tube(m2, [[0, 0.145, 0.0], [0, 0.10, 0.0], [0, 0.07, 0.0]], 0.014, 8));
-    return { id: 'lungs', group: g, mats: [matRef(m, 0.32), matRef(m2, 0.25)], label: v3(0.052, 0.622, 0.07), rings: [v3(0, 0.592, 0.08)], accent: 0x5ad1ff, pulse: 'breath' };
+    return { id: 'lungs', group: g, mats: [matRef(m, 0.10), matRef(m2, 0.08)], label: v3(0.052, 0.622, 0.07), rings: [v3(0, 0.592, 0.08)], accent: 0x5ad1ff, pulse: 'breath' };
   },
   stomach: function () {
     var g = new THREE.Group();
     var anchor = v3(0.045, 0.448, 0.03);
     g.position.copy(anchor);
-    var m = organMat(0xf0a878, 0xff9748, 0.32, 0.50);
-    var m2 = organMat(0xe8b992, 0xffb27a, 0.24, 0.50);
+    var m = organMat(0xd28a6f, 0x5c2e20, 0.10, 0.52);
+    var m2 = organMat(0xd2ad96, 0x4a352a, 0.08, 0.52);
     g.add(ell(m, 0.002, 0.002, 0.0, 0.048, 0.055, 0.036, 0, 0, 0.35));
     g.add(ell(m, -0.024, 0.030, -0.004, 0.030, 0.028, 0.026));
     g.add(tube(m2, [[-0.022, 0.045, -0.002], [-0.032, 0.075, 0.0], [-0.032, 0.105, 0.008]], 0.012, 7));
     g.add(tube(m2, [[0.022, -0.032, 0.0], [0.000, -0.050, 0.006], [-0.030, -0.052, 0.008], [-0.048, -0.038, 0.004]], 0.011, 7));
-    return { id: 'stomach', group: g, mats: [matRef(m, 0.32), matRef(m2, 0.24)], label: v3(0.062, 0.462, 0.075), rings: [v3(0.050, 0.450, 0.078)], accent: 0xffa94d, pulse: 'soft' };
+    return { id: 'stomach', group: g, mats: [matRef(m, 0.10), matRef(m2, 0.08)], label: v3(0.062, 0.462, 0.075), rings: [v3(0.050, 0.450, 0.078)], accent: 0xffa94d, pulse: 'soft' };
   },
   pancreas: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.432, -0.005);
     g.position.copy(anchor);
-    var m = organMat(0xecc76a, 0xffcf3f, 0.36, 0.45);
+    var m = organMat(0xd8b26c, 0x5c4520, 0.12, 0.50);
     g.add(tube(m, [[-0.058, -0.014, 0.006], [-0.03, -0.002, 0.004], [0.0, 0.004, 0.0], [0.028, 0.010, -0.004], [0.055, 0.018, -0.008]], 0.012, 9));
     g.add(ell(m, -0.058, -0.016, 0.006, 0.020, 0.024, 0.016));
-    return { id: 'pancreas', group: g, mats: [matRef(m, 0.36)], label: v3(0.012, 0.448, 0.045), rings: [v3(0.008, 0.434, 0.042)], accent: 0xfacc15, pulse: 'soft' };
+    return { id: 'pancreas', group: g, mats: [matRef(m, 0.12)], label: v3(0.012, 0.448, 0.045), rings: [v3(0.008, 0.434, 0.042)], accent: 0xfacc15, pulse: 'soft' };
   },
   kidneys: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.405, -0.035);
     g.position.copy(anchor);
-    var m = organMat(0xa8503f, 0xe85a42, 0.34, 0.45);
-    var m2 = organMat(0xd9b38c, 0xffc89a, 0.20, 0.50);
+    var m = organMat(0x9c463c, 0x451a14, 0.10, 0.50);
+    var m2 = organMat(0xdcc4a4, 0x4a3a28, 0.08, 0.52);
     [-1, 1].forEach(function (s) {
       g.add(ell(m, s * 0.072, 0.008, 0.0, 0.026, 0.042, 0.024, 0, 0, s * 0.22));
       g.add(ell(m, s * 0.078, -0.004, 0.008, 0.019, 0.030, 0.020, 0, 0, s * 0.30));
       g.add(tube(m2, [[s * 0.070, -0.032, 0.006], [s * 0.050, -0.12, 0.02], [s * 0.022, -0.21, 0.04], [s * 0.012, -0.246, 0.05]], 0.006, 6));
     });
-    return { id: 'kidneys', group: g, mats: [matRef(m, 0.34), matRef(m2, 0.20)], label: v3(-0.088, 0.428, 0.0), rings: [v3(-0.074, 0.405, 0.0), v3(0.074, 0.405, 0.0)], accent: 0xff7a6b, pulse: 'soft' };
+    return { id: 'kidneys', group: g, mats: [matRef(m, 0.10), matRef(m2, 0.08)], label: v3(-0.088, 0.428, 0.0), rings: [v3(-0.074, 0.405, 0.0), v3(0.074, 0.405, 0.0)], accent: 0xff7a6b, pulse: 'soft' };
   },
   bladder: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.156, 0.026);
     g.position.copy(anchor);
-    var m = organMat(0xf2c94c, 0xffc53d, 0.34, 0.30);
+    var m = organMat(0xd9b56a, 0x5a4620, 0.10, 0.40);
     g.add(ell(m, 0, 0.002, 0, 0.042, 0.036, 0.036));
     g.add(ell(m, 0, 0.021, -0.002, 0.030, 0.024, 0.028));
-    return { id: 'bladder', group: g, mats: [matRef(m, 0.34)], label: v3(0.055, 0.172, 0.062), rings: [v3(0, 0.158, 0.064)], accent: 0xffd43b, pulse: 'soft' };
+    return { id: 'bladder', group: g, mats: [matRef(m, 0.10)], label: v3(0.055, 0.172, 0.062), rings: [v3(0, 0.158, 0.064)], accent: 0xffd43b, pulse: 'soft' };
   },
   prostate: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.103, 0.008);
     g.position.copy(anchor);
-    var m = organMat(0xb86a42, 0xe87a48, 0.32, 0.50);
+    var m = organMat(0xb0714b, 0x4a2a18, 0.10, 0.52);
     g.add(ell(m, -0.012, 0, 0, 0.017, 0.020, 0.017));
     g.add(ell(m, 0.012, 0, 0, 0.017, 0.020, 0.017));
     g.add(ell(m, 0, -0.004, 0.004, 0.018, 0.016, 0.016));
-    return { id: 'prostate', group: g, mats: [matRef(m, 0.32)], label: v3(0.058, 0.104, 0.045), rings: [v3(0, 0.104, 0.044)], accent: 0xff9f5a, pulse: 'soft' };
+    return { id: 'prostate', group: g, mats: [matRef(m, 0.10)], label: v3(0.058, 0.104, 0.045), rings: [v3(0, 0.104, 0.044)], accent: 0xff9f5a, pulse: 'soft' };
   },
   thyroid: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.752, 0.028);
     g.position.copy(anchor);
-    var m = organMat(0xe07870, 0xff766e, 0.36, 0.50);
+    var m = organMat(0xb85e66, 0x4a1c20, 0.12, 0.52);
     g.add(ell(m, -0.020, 0, 0, 0.016, 0.026, 0.015, 0, 0, -0.28));
     g.add(ell(m, 0.020, 0, 0, 0.016, 0.026, 0.015, 0, 0, 0.28));
     g.add(ell(m, 0, -0.011, 0.002, 0.016, 0.008, 0.010));
-    return { id: 'thyroid', group: g, mats: [matRef(m, 0.36)], label: v3(0.062, 0.766, 0.055), rings: [v3(0, 0.752, 0.058)], accent: 0xff8098, pulse: 'soft' };
+    return { id: 'thyroid', group: g, mats: [matRef(m, 0.12)], label: v3(0.062, 0.766, 0.055), rings: [v3(0, 0.752, 0.058)], accent: 0xff8098, pulse: 'soft' };
   },
   intestines: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.285, 0.015);
     g.position.copy(anchor);
-    var mS = organMat(0xeeb09a, 0xff9a7d, 0.22, 0.55);
-    var mC = organMat(0xd6a07f, 0xff9c6b, 0.20, 0.55);
+    var mS = organMat(0xd6a088, 0x55301f, 0.08, 0.56);
+    var mC = organMat(0xc08a68, 0x4a2e1c, 0.08, 0.56);
     g.add(tube(mS, [
       [-0.055, 0.060, 0.012], [-0.020, 0.045, 0.035], [0.030, 0.060, 0.030], [0.055, 0.030, 0.020],
       [0.020, 0.025, 0.045], [-0.040, 0.010, 0.035], [-0.060, -0.015, 0.020], [-0.015, -0.030, 0.045],
@@ -265,25 +265,25 @@ var ORGAN_BUILDERS = {
       [-0.020, 0.095, 0.006], [0.035, 0.092, 0.004], [0.078, 0.075, 0.0], [0.086, 0.020, 0.0],
       [0.082, -0.045, 0.0], [0.050, -0.078, 0.004], [0.012, -0.090, 0.010], [0.0, -0.105, 0.012]
     ], 0.020, 9));
-    return { id: 'intestines', group: g, mats: [matRef(mS, 0.22), matRef(mC, 0.20)], label: v3(0.062, 0.305, 0.085), rings: [v3(0, 0.286, 0.085)], accent: 0xffa94d, pulse: 'soft' };
+    return { id: 'intestines', group: g, mats: [matRef(mS, 0.08), matRef(mC, 0.08)], label: v3(0.062, 0.305, 0.085), rings: [v3(0, 0.286, 0.085)], accent: 0xffa94d, pulse: 'soft' };
   },
   vessels: function () {
     var g = new THREE.Group();
-    var m = organMat(0xd94040, 0xff4646, 0.42, 0.35);
+    var m = organMat(0xb83a3a, 0x6a1515, 0.25, 0.40);
     g.add(tube(m, [[0.024, 0.602, 0.05], [0.012, 0.652, 0.03], [-0.004, 0.668, 0.005], [-0.016, 0.632, -0.02], [-0.013, 0.565, -0.03], [-0.004, 0.46, -0.034], [0.0, 0.34, -0.03], [0.0, 0.22, -0.02], [0.0, 0.11, -0.01]], 0.011, 8));
     g.add(tube(m, [[0.010, 0.655, 0.03], [0.028, 0.70, 0.015], [0.032, 0.76, 0.008], [0.030, 0.83, 0.0]], 0.008, 7));
     g.add(tube(m, [[-0.004, 0.668, 0.005], [-0.028, 0.705, 0.005], [-0.032, 0.76, 0.005], [-0.030, 0.83, 0.0]], 0.008, 7));
     [1, -1].forEach(function (s) {
-      g.add(tube(m, [[s * 0.006, 0.662, 0.02], [s * 0.12, 0.668, 0.005], [s * 0.225, 0.66, 0.0], [s * 0.285, 0.52, 0.004], [s * 0.308, 0.33, 0.01], [s * 0.318, 0.17, 0.012]], 0.007, 6));
+      g.add(tube(m, [[s * 0.006, 0.662, 0.02], [s * 0.12, 0.668, 0.005], [s * 0.205, 0.655, 0.0], [s * 0.240, 0.52, 0.004], [s * 0.268, 0.40, 0.002], [s * 0.295, 0.30, 0.008], [s * 0.320, 0.14, 0.010], [s * 0.340, 0.08, 0.010]], 0.007, 6));
       g.add(tube(m, [[0.0, 0.11, -0.01], [s * 0.05, 0.075, -0.004], [s * 0.086, 0.03, 0.0], [s * 0.095, -0.08, 0.004], [s * 0.098, -0.30, 0.006], [s * 0.098, -0.55, 0.008], [s * 0.098, -0.82, 0.004], [s * 0.098, -0.93, 0.02], [s * 0.098, -0.965, 0.06]], 0.008, 6));
     });
-    return { id: 'vessels', group: g, mats: [matRef(m, 0.42)], label: v3(0.0, 0.692, 0.055), rings: [v3(0, 0.662, 0.035)], accent: 0xff5c5c, pulse: 'vessels' };
+    return { id: 'vessels', group: g, mats: [matRef(m, 0.25)], label: v3(0.0, 0.692, 0.055), rings: [v3(0, 0.662, 0.035)], accent: 0xff5c5c, pulse: 'vessels' };
   },
   spine: function () {
     var g = new THREE.Group();
     var anchor = v3(0, 0.42, -0.072);
     g.position.copy(anchor);
-    var m = organMat(0xece4d2, 0xffe9b8, 0.20, 0.50);
+    var m = organMat(0xe6dcc4, 0x4a4232, 0.10, 0.50);
     for (var i = 0; i < 16; i++) {
       var ly = 0.30 - i * 0.039;
       var yb = ly + 0.42;
@@ -294,36 +294,36 @@ var ORGAN_BUILDERS = {
       g.add(ell(m, 0, ly, -0.028, 0.008, 0.015, 0.020));
     }
     g.add(ell(m, 0, -0.335, 0.004, 0.032, 0.044, 0.018));
-    return { id: 'spine', group: g, mats: [matRef(m, 0.20)], label: v3(0.07, 0.52, -0.02), rings: [v3(0, 0.50, -0.03)], accent: 0xffe08a, pulse: 'soft' };
+    return { id: 'spine', group: g, mats: [matRef(m, 0.10)], label: v3(0.07, 0.52, -0.02), rings: [v3(0, 0.50, -0.03)], accent: 0xffe08a, pulse: 'soft' };
   },
   joints: function () {
     var g = new THREE.Group();
-    var m = organMat(0xf1ede2, 0xbcd9ff, 0.28, 0.45);
+    var m = organMat(0xe8dfc8, 0x4a4436, 0.10, 0.48);
     [-1, 1].forEach(function (s) {
       g.add(ell(m, s * 0.098, -0.43, 0.012, 0.050, 0.054, 0.048));
       g.add(ell(m, s * 0.078, 0.075, 0.0, 0.042, 0.042, 0.042));
     });
-    return { id: 'joints', group: g, mats: [matRef(m, 0.28)], label: v3(0.105, -0.41, 0.07), rings: [v3(-0.098, -0.43, 0.062), v3(0.098, -0.43, 0.062)], accent: 0x93c5fd, pulse: 'soft' };
+    return { id: 'joints', group: g, mats: [matRef(m, 0.10)], label: v3(0.105, -0.41, 0.07), rings: [v3(-0.098, -0.43, 0.062), v3(0.098, -0.43, 0.062)], accent: 0x93c5fd, pulse: 'soft' };
   },
   eyes: function () {
     var g = new THREE.Group();
-    var mW = organMat(0xf2f7f9, 0xaad8ff, 0.30, 0.25);
-    var mI = organMat(0x3f7fd0, 0x4f9cff, 0.55, 0.30);
+    var mW = organMat(0xeef0ec, 0x404448, 0.08, 0.30);
+    var mI = organMat(0x5a6f8a, 0x263242, 0.20, 0.35);
     [-1, 1].forEach(function (s) {
       g.add(ell(mW, s * 0.040, 0.888, 0.084, 0.0155, 0.0155, 0.0155));
       g.add(ell(mI, s * 0.040, 0.888, 0.0965, 0.0068, 0.0068, 0.004));
     });
-    return { id: 'eyes', group: g, mats: [matRef(mW, 0.30), matRef(mI, 0.55)], label: v3(0.072, 0.905, 0.11), rings: [v3(0, 0.888, 0.108)], accent: 0xe879f9, pulse: 'soft' };
+    return { id: 'eyes', group: g, mats: [matRef(mW, 0.08), matRef(mI, 0.20)], label: v3(0.072, 0.905, 0.11), rings: [v3(0, 0.888, 0.108)], accent: 0xe879f9, pulse: 'soft' };
   },
   ear: function () {
     var g = new THREE.Group();
-    var m = organMat(0xf2b8a8, 0xff8fb8, 0.34, 0.50);
-    var mI = organMat(0xffd0c0, 0xffb3d1, 0.55, 0.45);
+    var m = organMat(0xd9b6a4, 0x4a3428, 0.10, 0.52);
+    var mI = organMat(0xe2c6b2, 0x54423a, 0.14, 0.48);
     [-1, 1].forEach(function (s) {
       g.add(ell(m, s * 0.103, 0.882, 0.0, 0.011, 0.027, 0.018));
       g.add(ell(mI, s * 0.100, 0.878, 0.006, 0.006, 0.011, 0.008));
     });
-    return { id: 'ear', group: g, mats: [matRef(m, 0.34), matRef(mI, 0.55)], label: v3(0.105, 0.882, 0.032), rings: [v3(-0.105, 0.882, 0.02), v3(0.105, 0.882, 0.02)], accent: 0xf0abfc, pulse: 'soft' };
+    return { id: 'ear', group: g, mats: [matRef(m, 0.10), matRef(mI, 0.14)], label: v3(0.105, 0.882, 0.032), rings: [v3(-0.105, 0.882, 0.02), v3(0.105, 0.882, 0.02)], accent: 0xf0abfc, pulse: 'soft' };
   }
 };
 
@@ -364,9 +364,9 @@ function makeGlowTexture() {
   c.width = c.height = 256;
   var g = c.getContext('2d');
   var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0.0, 'rgba(120,240,220,0.55)');
-  grad.addColorStop(0.35, 'rgba(60,200,180,0.22)');
-  grad.addColorStop(1.0, 'rgba(20,120,110,0)');
+  grad.addColorStop(0.0, 'rgba(190,220,230,0.45)');
+  grad.addColorStop(0.35, 'rgba(90,140,150,0.18)');
+  grad.addColorStop(1.0, 'rgba(20,40,50,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 256, 256);
   var tex = new THREE.CanvasTexture(c);
@@ -398,10 +398,10 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
   camera.position.set(0, 0.04, 4.95);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.HemisphereLight(0xd9fff7, 0x08201c, 1.0));
-  var key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(2.2, 3.2, 4.2); scene.add(key);
-  var rim = new THREE.DirectionalLight(0x6ff0dc, 1.1); rim.position.set(-3.0, 1.2, -2.4); scene.add(rim);
-  var fill = new THREE.DirectionalLight(0xffe6c8, 0.45); fill.position.set(-2.0, -1.5, 2.5); scene.add(fill);
+  scene.add(new THREE.HemisphereLight(0xf4f7f8, 0x161a1c, 0.95));
+  var key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.2, 3.4, 4.2); scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbcd8e2, 0.8); rim.position.set(-3.0, 1.6, -2.6); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xfff2e0, 0.55); fill.position.set(-2.0, -1.2, 2.6); scene.add(fill);
 
   var root = new THREE.Group();
   scene.add(root);
@@ -410,19 +410,19 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
   var glowTex = makeGlowTexture();
   var floorGlow = new THREE.Mesh(
     new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })
+    new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })
   );
   floorGlow.rotation.x = -Math.PI / 2;
   floorGlow.position.y = -1.0;
   root.add(floorGlow);
   var ringGeo = new THREE.RingGeometry(0.62, 0.628, 72);
-  var floorRingMat = new THREE.MeshBasicMaterial({ color: 0x5fe8d4, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+  var floorRingMat = new THREE.MeshBasicMaterial({ color: 0xb8d4dc, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false });
   var floorRing = new THREE.Mesh(ringGeo, floorRingMat);
   floorRing.rotation.x = -Math.PI / 2;
   floorRing.position.y = -0.995;
   root.add(floorRing);
   var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.346, 64), floorRingMat.clone());
-  ring2.material.opacity = 0.28;
+  ring2.material.opacity = 0.20;
   ring2.rotation.x = -Math.PI / 2;
   ring2.position.y = -0.99;
   root.add(ring2);
@@ -438,7 +438,7 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
     pArr[pi * 3 + 2] = Math.sin(ang) * rad * 0.8 - 0.1;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
-  var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0x8ff0e2, size: 0.013, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xbfd9e0, size: 0.013, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
   root.add(particles);
 
   // layered anatomical body (skin / muscles / skeleton)
@@ -528,7 +528,7 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
     var rate = b.pulse === 'heart' ? Math.max(1.0, Math.min(2.2, (cfg.pulse && cfg.pulse.bpm || 76) / 60)) : 0.85;
     (b.rings || []).forEach(function (r) { addRing(r, b.accent, rate); });
     // internal glow light
-    var pl = new THREE.PointLight(b.accent, 1.1, 0.85, 2);
+    var pl = new THREE.PointLight(b.accent, 0.6, 0.85, 2);
     pl.position.copy((b.rings && b.rings[0]) || b.label);
     pl.position.z += 0.04;
     root.add(pl);
@@ -554,11 +554,11 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
   });
 
   var st = {
-    rotY: -0.42, rotX: 0.05, velY: 0, drag: null, lastInteract: -10,
+    rotY: -0.30, rotX: 0.05, velY: 0, drag: null, lastInteract: -10,
     ptrs: {}, pinch: null, dist: 4.95, distTarget: 4.95,
     w: 1, h: 1, drawnOnce: false
   };
-  var baseY = -0.42;
+  var baseY = -0.30;
   var t0 = performance.now();
 
   // heartbeat accumulators
@@ -586,7 +586,7 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
       }
       if (t - st.lastInteract > 2.2) {
         var k = 1 - Math.exp(-dt * 1.7);
-        var target = baseY + 0.46 * Math.sin((t - st.lastInteract - 2.2) * 0.55);
+        var target = baseY + 0.30 * Math.sin((t - st.lastInteract - 2.2) * 0.55);
         st.rotY += (target - st.rotY) * k;
         st.rotX += (0.05 - st.rotX) * k;
       }
@@ -639,7 +639,7 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
     // ambience
     if (!reduced) {
       particles.rotation.y = t * 0.045;
-      floorRingMat.opacity = 0.34 + 0.12 * Math.sin(t * 1.4);
+      floorRingMat.opacity = 0.24 + 0.08 * Math.sin(t * 1.4);
     }
     // labels (sorted by anchor height, with collision avoidance)
     var vis = [];
@@ -887,12 +887,12 @@ function mount(stage, disease, lang) {
     layersEl.className = 'sim-layers';
     layersEl.setAttribute('role', 'group');
     layersEl.setAttribute('aria-label', trIn(lang, 'simLayersAria'));
-    [['skin', 'layerSkin'], ['muscle', 'layerMuscle'], ['skeleton', 'layerSkeleton']].forEach(function (ld) {
+    [['skeleton', 'layerSkeleton'], ['muscle', 'layerMuscle'], ['skin', 'layerSkin']].forEach(function (ld) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'sim-layer' + (ld[0] === 'skin' ? ' is-active' : '');
+      b.className = 'sim-layer' + (ld[0] === 'skeleton' ? ' is-active' : '');
       b.setAttribute('data-layer', ld[0]);
-      b.setAttribute('aria-pressed', ld[0] === 'skin' ? 'true' : 'false');
+      b.setAttribute('aria-pressed', ld[0] === 'skeleton' ? 'true' : 'false');
       b.textContent = trIn(lang, ld[1]);
       b.addEventListener('click', function (e) { e.stopPropagation(); setLayer(ld[0]); });
       layersEl.appendChild(b);
@@ -1103,7 +1103,7 @@ function mount(stage, disease, lang) {
 window.RafiqSim = {
   mount: mount,
   destroy: destroy,
-  version: '2.3.0',
+  version: '2.4.0',
   isOrganOpen: function () { return !!(activeInstance && activeInstance.isOrganOpen && activeInstance.isOrganOpen()); },
   closeOrgan: function () { if (activeInstance && activeInstance.closeOrgan) activeInstance.closeOrgan(); },
   openOrgan: function (organId, lesionText) {

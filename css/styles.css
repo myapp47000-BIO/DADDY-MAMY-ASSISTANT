@@ -2567,3 +2567,81 @@ html[dir="ltr"] .card-en, html[dir="ltr"] .detail-en, html[dir="ltr"] .sv-en, ht
   .sim-layer { min-height: 28px; padding: 3px 9px; font-size: .68rem; }
   .sim-layer.sim-reset { padding: 3px 7px; }
 }
+
+/* ===== v6: طراز easyanat — خلفية فحمية داكنة وعظام عاجية دافئة (الهيكل الافتراضي) ===== */
+.sim-stage {
+  border-color: #2a2d30;
+  background: radial-gradient(120% 92% at 50% 6%, #2b2e31 0%, #1b1d20 46%, #0c0d0f 100%);
+  box-shadow: inset 0 0 70px rgba(0, 0, 0, .55);
+}
+.organ-view {
+  background: radial-gradient(120% 90% at 50% 10%, #26292c 0%, #17191b 50%, #0b0c0d 100%);
+}
+.sim-label {
+  background: rgba(14, 16, 18, .86);
+  color: #f4ecdc;
+  border-color: rgba(236, 226, 206, .34);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45), 0 0 0 3px rgba(10, 10, 12, .35);
+}
+.sim-label.is-link:hover,
+.sim-label.is-link:focus-visible {
+  background: rgba(36, 34, 28, .97);
+  border-color: #e6d3a3;
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .5), 0 0 0 3px rgba(230, 211, 163, .22);
+}
+.sim-label.is-organ::after {
+  background: rgba(232, 214, 170, .18);
+  color: #ecd9a8;
+  border-color: rgba(232, 214, 170, .42);
+}
+.sim-hint {
+  background: rgba(14, 16, 18, .7);
+  border-color: rgba(236, 226, 206, .24);
+  color: #e6ddca;
+}
+.sim-hint svg { color: #e6d3a3; }
+.sim-fallback { background: rgba(12, 13, 14, .84); color: #e9e2d2; }
+.organ-head { background: linear-gradient(180deg, rgba(14, 15, 17, .78), rgba(14, 15, 17, 0)); }
+.organ-kicker { color: #e6d3a3; }
+.organ-tool {
+  border-color: rgba(236, 226, 206, .3);
+  background: rgba(20, 21, 23, .8);
+  color: #efe6d2;
+}
+.organ-tool:hover { background: rgba(58, 52, 40, .92); color: #ffffff; border-color: rgba(236, 226, 206, .7); }
+.organ-tool:focus-visible,
+.organ-close:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(230, 211, 163, .4); }
+.organ-tool[aria-pressed="true"] {
+  background: rgba(90, 81, 64, .9);
+  border-color: rgba(230, 211, 163, .85);
+  color: #fff7e4;
+  box-shadow: 0 4px 14px rgba(230, 211, 163, .3);
+}
+.organ-bottom { background: linear-gradient(0deg, rgba(11, 12, 13, .78), rgba(11, 12, 13, 0)); }
+.organ-hint {
+  background: rgba(16, 17, 19, .68);
+  border-color: rgba(236, 226, 206, .22);
+  color: #e6ddca;
+}
+.organ-hint svg { color: #e6d3a3; }
+.organ-back {
+  border-color: rgba(230, 211, 163, .55);
+  background: rgba(62, 55, 42, .92);
+  color: #fff7e4;
+}
+.organ-back:hover { background: rgba(88, 78, 58, .96); border-color: #e6d3a3; }
+.organ-fallback { background: rgba(12, 13, 14, .86); color: #e9e2d2; }
+.sim-layer {
+  border-color: rgba(236, 226, 206, .34);
+  background: rgba(20, 21, 23, .8);
+  color: #efe6d2;
+}
+.sim-layer:hover { border-color: rgba(236, 226, 206, .85); color: #ffffff; }
+.sim-layer:focus-visible { outline-color: #e6d3a3; }
+.sim-layer.is-active {
+  background: linear-gradient(180deg, #5a5140, #3d3729);
+  border-color: #e6d3a3;
+  color: #fff7e4;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .45);
+}

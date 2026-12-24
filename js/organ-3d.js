@@ -24,7 +24,7 @@
       color: color,
       roughness: o.rough != null ? o.rough : 0.45,
       metalness: o.metal != null ? o.metal : 0.02,
-      emissive: o.emissive === undefined ? color : (o.emissive || 0x000000),
+      emissive: (function () { var em = o.emissive === undefined ? color : (o.emissive || 0x000000); return em ? new THREE.Color(em).multiplyScalar(0.45).getHex() : 0x000000; })(),
       emissiveIntensity: o.ei != null ? o.ei : 0.05
     };
     var mat;
@@ -375,7 +375,7 @@
       var renderer = new THREE.WebGLRenderer({ canvas: elCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.05;
       s.renderer = renderer;
 
       var accentCol = new THREE.Color(accentHex);
@@ -383,11 +383,11 @@
       var camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
       s.scene = scene; s.camera = camera;
 
-      scene.add(new THREE.HemisphereLight(0xf2fffb, 0x1a0c0e, 0.85));
-      var keyL = new THREE.DirectionalLight(0xffffff, 2.3); keyL.position.set(2.4, 3.2, 4.0); scene.add(keyL);
-      var rimL = new THREE.DirectionalLight(accentCol.getHex(), 1.5); rimL.position.set(-3.2, 1.6, -2.6); scene.add(rimL);
-      var fillL = new THREE.DirectionalLight(0xffe2c8, 0.65); fillL.position.set(-2.2, -1.8, 2.6); scene.add(fillL);
-      var backL = new THREE.DirectionalLight(0x9fe8ff, 0.85); backL.position.set(0.5, 0.6, -4.0); scene.add(backL);
+      scene.add(new THREE.HemisphereLight(0xeef1f2, 0x262422, 0.80));
+      var keyL = new THREE.DirectionalLight(0xffffff, 2.1); keyL.position.set(2.4, 3.2, 4.0); scene.add(keyL);
+      var rimL = new THREE.DirectionalLight(accentCol.getHex(), 0.9); rimL.position.set(-3.2, 1.6, -2.6); scene.add(rimL);
+      var fillL = new THREE.DirectionalLight(0xfff2e0, 0.55); fillL.position.set(-2.2, -1.8, 2.6); scene.add(fillL);
+      var backL = new THREE.DirectionalLight(0xdfe8ee, 0.6); backL.position.set(0.5, 0.6, -4.0); scene.add(backL);
 
       var model = builder(opts);
       s.model = model;
@@ -402,13 +402,13 @@
         new THREE.MeshBasicMaterial({ map: floorShadowTex(), transparent: true, opacity: 0.62, depthWrite: false }));
       shadow.rotation.x = -Math.PI / 2; shadow.position.y = floorY; root.add(shadow);
       var glow = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3),
-        new THREE.MeshBasicMaterial({ map: floorGlowTex(accentHex), transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending }));
+        new THREE.MeshBasicMaterial({ map: floorGlowTex(accentHex), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
       glow.rotation.x = -Math.PI / 2; glow.position.y = floorY + 0.004; root.add(glow);
-      s.ringMat = new THREE.MeshBasicMaterial({ color: accentCol.getHex(), transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
+      s.ringMat = new THREE.MeshBasicMaterial({ color: accentCol.getHex(), transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
       var ring1 = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.752, 80), s.ringMat);
       ring1.rotation.x = -Math.PI / 2; ring1.position.y = floorY + 0.006; root.add(ring1);
       var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.468, 64), s.ringMat.clone());
-      ring2.material.opacity = 0.28; ring2.rotation.x = -Math.PI / 2; ring2.position.y = floorY + 0.006; root.add(ring2);
+      ring2.material.opacity = 0.20; ring2.rotation.x = -Math.PI / 2; ring2.position.y = floorY + 0.006; root.add(ring2);
 
       var pivot = new THREE.Group();
       root.add(pivot);
@@ -424,7 +424,7 @@
       s.hsRing.scale.set(0.42, 0.42, 1); s.hsRing.renderOrder = 30; hs.add(s.hsRing);
       s.hsDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotSpriteTex(), color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
       s.hsDot.scale.set(0.13, 0.13, 1); s.hsDot.renderOrder = 31; hs.add(s.hsDot);
-      s.hsLight = new THREE.PointLight(0xff4d5e, 1.6, 1.5, 2);
+      s.hsLight = new THREE.PointLight(0xff4d5e, 1.0, 1.5, 2);
       hs.add(s.hsLight);
 
       s.baseY = model.rotY != null ? model.rotY : -0.38;
@@ -617,8 +617,8 @@
       s.hsRing.material.opacity = 0.75 + 0.25 * pz;
       var ds = 0.13 * (1 + 0.20 * pz);
       s.hsDot.scale.set(ds, ds, 1);
-      s.hsLight.intensity = 1.3 + 0.9 * (s.reduced ? 0.3 : 0.5 + 0.5 * pz);
-      if (s.ringMat && !s.reduced) s.ringMat.opacity = 0.36 + 0.14 * Math.sin(t * 1.6);
+      s.hsLight.intensity = 1.0 + 0.6 * (s.reduced ? 0.3 : 0.5 + 0.5 * pz);
+      if (s.ringMat && !s.reduced) s.ringMat.opacity = 0.24 + 0.08 * Math.sin(t * 1.6);
 
       s.renderer.render(s.scene, s.camera);
 
@@ -718,14 +718,14 @@
   function buildHeart() {
     var g = new THREE.Group();
     var vt = vesselTex();
-    var mMyo = mk(0xc41f3a, { rough: 0.32, physical: true, clearcoat: 0.55, ccr: 0.4, emissive: 0xff2f52, ei: 0.1, bump: vt, bumpScale: 0.018 });
-    var mDark = mk(0xa81c34, { rough: 0.34, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff2f52, ei: 0.08 });
-    var mAtria = mk(0xd25c6d, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff5a70, ei: 0.1 });
-    var mAorta = mk(0xe2838f, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff8a96, ei: 0.06 });
-    var mPulm = mk(0x5d86c9, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0x3f6fd0, ei: 0.12 });
-    var mVein = mk(0x6a7fc4, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4a66c8, ei: 0.1 });
-    var mCor = mk(0xffc24d, { rough: 0.3, emissive: 0xffb020, ei: 0.35 });
-    var mCor2 = mk(0xffd27a, { rough: 0.32, emissive: 0xffc040, ei: 0.3 });
+    var mMyo = mk(0x9e2b30, { rough: 0.32, physical: true, clearcoat: 0.55, ccr: 0.4, emissive: 0xff2f52, ei: 0.1, bump: vt, bumpScale: 0.018 });
+    var mDark = mk(0x7c2026, { rough: 0.34, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff2f52, ei: 0.08 });
+    var mAtria = mk(0xa9474d, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff5a70, ei: 0.1 });
+    var mAorta = mk(0xc23a3e, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff8a96, ei: 0.06 });
+    var mPulm = mk(0x3f6aa8, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0x3f6fd0, ei: 0.12 });
+    var mVein = mk(0x4a6aa8, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4a66c8, ei: 0.1 });
+    var mCor = mk(0xcf3f42, { rough: 0.3, emissive: 0xffb020, ei: 0.35 });
+    var mCor2 = mk(0xe2655a, { rough: 0.32, emissive: 0xffc040, ei: 0.3 });
 
     var h = new THREE.Group();
     // ventricles (apex down-left)
@@ -766,9 +766,9 @@
   function buildBrain() {
     var g = new THREE.Group();
     var gt = gyriTex();
-    var mC = mk(0xe8a3b0, { rough: 0.42, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff8aa6, ei: 0.06, bump: gt, bumpScale: 0.06 });
-    var mCb = mk(0xd8879a, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff7f96, ei: 0.05, bump: gt, bumpScale: 0.045 });
-    var mStem = mk(0xe6b6a6, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffc0a8, ei: 0.05 });
+    var mC = mk(0xd8a79c, { rough: 0.42, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff8aa6, ei: 0.06, bump: gt, bumpScale: 0.06 });
+    var mCb = mk(0xc4918a, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff7f96, ei: 0.05, bump: gt, bumpScale: 0.045 });
+    var mStem = mk(0xd6b39c, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffc0a8, ei: 0.05 });
 
     // hemispheres (front toward +z)
     g.add(ell(mC, -0.19, 0.12, 0.02, 0.40, 0.34, 0.58, 0, 0.10, 0.04));
@@ -796,11 +796,11 @@
   function buildLungs() {
     var g = new THREE.Group();
     var pt = poresTex();
-    var mL = mk(0xe98a9c, { rough: 0.4, physical: true, clearcoat: 0.5, ccr: 0.4, emissive: 0xff7a98, ei: 0.06, bump: pt, bumpScale: 0.02 });
-    var mD = mk(0xd97b90, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff6f8f, ei: 0.05, bump: pt, bumpScale: 0.02 });
-    var mTr = mk(0xe9d6cd, { rough: 0.4, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffe2d2, ei: 0.04 });
-    var mRg = mk(0xf6e8dd, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.3, emissive: 0xfff0e2, ei: 0.05 });
-    var mBr = mk(0xefc4b0, { rough: 0.42, emissive: 0xffd0b8, ei: 0.04 });
+    var mL = mk(0xd9a29c, { rough: 0.4, physical: true, clearcoat: 0.5, ccr: 0.4, emissive: 0xff7a98, ei: 0.06, bump: pt, bumpScale: 0.02 });
+    var mD = mk(0xc78d8a, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff6f8f, ei: 0.05, bump: pt, bumpScale: 0.02 });
+    var mTr = mk(0xd8c6b6, { rough: 0.4, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffe2d2, ei: 0.04 });
+    var mRg = mk(0xeadccb, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.3, emissive: 0xfff0e2, ei: 0.05 });
+    var mBr = mk(0xd9b49e, { rough: 0.42, emissive: 0xffd0b8, ei: 0.04 });
 
     var body = new THREE.Group();
     // right lung (x<0): upper / middle / lower lobes
@@ -840,10 +840,10 @@
   function buildStomach() {
     var g = new THREE.Group();
     var gt = gyriTex();
-    var mS = mk(0xef9a6e, { rough: 0.36, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff9748, ei: 0.08, bump: gt, bumpScale: 0.03 });
-    var mD = mk(0xe58f66, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xff8a55, ei: 0.07 });
-    var mE = mk(0xe8b9a4, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffb79c, ei: 0.06 });
-    var mDuo = mk(0xe8a67e, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffa478, ei: 0.06 });
+    var mS = mk(0xd58a70, { rough: 0.36, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff9748, ei: 0.08, bump: gt, bumpScale: 0.03 });
+    var mD = mk(0xc27c66, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xff8a55, ei: 0.07 });
+    var mE = mk(0xd2ad98, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffb79c, ei: 0.06 });
+    var mDuo = mk(0xcf9376, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffa478, ei: 0.06 });
 
     var body = new THREE.Group();
     // esophagus
@@ -873,10 +873,10 @@
   function buildPancreas() {
     var g = new THREE.Group();
     var lt = lobuleTex();
-    var mP = mk(0xe9c25f, { rough: 0.4, physical: true, clearcoat: 0.5, ccr: 0.4, emissive: 0xffcf3f, ei: 0.08, bump: lt, bumpScale: 0.045 });
-    var mD = mk(0xe8a67e, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffa478, ei: 0.06 });
-    var mDuct = mk(0xf6ead0, { rough: 0.4, emissive: 0xfff0d0, ei: 0.08 });
-    var mBile = mk(0x7fb069, { rough: 0.35, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x8fcf6f, ei: 0.1 });
+    var mP = mk(0xd8b06a, { rough: 0.4, physical: true, clearcoat: 0.5, ccr: 0.4, emissive: 0xffcf3f, ei: 0.08, bump: lt, bumpScale: 0.045 });
+    var mD = mk(0xcf9376, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffa478, ei: 0.06 });
+    var mDuct = mk(0xe6dcc4, { rough: 0.4, emissive: 0xfff0d0, ei: 0.08 });
+    var mBile = mk(0x6f9a58, { rough: 0.35, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x8fcf6f, ei: 0.1 });
 
     // head + uncinate process
     g.add(blob(mP, 0.40, -0.12, 0.0, 0.33, 0.30, 0.26, 0.05, 4.4));
@@ -910,11 +910,11 @@
   function buildKidneys() {
     var g = new THREE.Group();
     var pt = poresTex();
-    var mK = mk(0xb4473f, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.32, emissive: 0xe85a42, ei: 0.09, bump: pt, bumpScale: 0.02 });
-    var mAd = mk(0xe9c66a, { rough: 0.45, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xffd27a, ei: 0.06, bump: lobuleTex(), bumpScale: 0.04 });
-    var mArt = mk(0xe04848, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xff5c5c, ei: 0.12 });
-    var mVein = mk(0x5f7fd0, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4f70d0, ei: 0.12 });
-    var mUre = mk(0xf0dcc0, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe8c8, ei: 0.05 });
+    var mK = mk(0x9c463c, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.32, emissive: 0xe85a42, ei: 0.09, bump: pt, bumpScale: 0.02 });
+    var mAd = mk(0xd4b06a, { rough: 0.45, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xe2655a, ei: 0.06, bump: lobuleTex(), bumpScale: 0.04 });
+    var mArt = mk(0xb83a3c, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xff5c5c, ei: 0.12 });
+    var mVein = mk(0x44649f, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4f70d0, ei: 0.12 });
+    var mUre = mk(0xdcc6a6, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe8c8, ei: 0.05 });
 
     // kidney bean geometry (hilum dent on +x)
     var geo = new THREE.SphereGeometry(1, 56, 40);
@@ -953,11 +953,11 @@
   function buildBladder() {
     var g = new THREE.Group();
     var ft = fibersTex();
-    var mB = mk(0xeeb64e, { rough: 0.3, physical: true, clearcoat: 0.65, ccr: 0.25, emissive: 0xffc04a, ei: 0.08, bump: ft, bumpScale: 0.03, opacity: 0.8 });
-    var mFl = mk(0xffd95a, { rough: 0.2, emissive: 0xffd84a, ei: 0.28, opacity: 0.6 });
-    var mU = mk(0xf2e2cf, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffedd6, ei: 0.05 });
-    var mUr = mk(0xf0b9b0, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffc2b8, ei: 0.05 });
-    var mPr = mk(0xc9784a, { rough: 0.45, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xe08a55, ei: 0.05 });
+    var mB = mk(0xd9b56a, { rough: 0.3, physical: true, clearcoat: 0.65, ccr: 0.25, emissive: 0xffc04a, ei: 0.08, bump: ft, bumpScale: 0.03, opacity: 0.8 });
+    var mFl = mk(0xe6c66a, { rough: 0.2, emissive: 0xffd84a, ei: 0.28, opacity: 0.6 });
+    var mU = mk(0xe0d0b8, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffedd6, ei: 0.05 });
+    var mUr = mk(0xd9a79e, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffc2b8, ei: 0.05 });
+    var mPr = mk(0xb06c48, { rough: 0.45, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xe08a55, ei: 0.05 });
 
     var wall = new THREE.Group();
     wall.add(blob(mB, 0, 0.06, 0, 0.62, 0.56, 0.56, 0.03, 3.2));
@@ -989,10 +989,10 @@
   function buildProstate() {
     var g = new THREE.Group();
     var lt = lobuleTex();
-    var mP = mk(0xc47a4c, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff9a5a, ei: 0.07, bump: lt, bumpScale: 0.05 });
-    var mS = mk(0xdbb07a, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffc48a, ei: 0.05, bump: lt, bumpScale: 0.04 });
-    var mU = mk(0xf2a9a9, { rough: 0.36, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffb8b8, ei: 0.07 });
-    var mB = mk(0xf0d4b8, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe2c8, ei: 0.05 });
+    var mP = mk(0xb0704a, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff9a5a, ei: 0.07, bump: lt, bumpScale: 0.05 });
+    var mS = mk(0xc8a274, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffc48a, ei: 0.05, bump: lt, bumpScale: 0.04 });
+    var mU = mk(0xd9a79e, { rough: 0.36, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xffb8b8, ei: 0.07 });
+    var mB = mk(0xdcc6a6, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe2c8, ei: 0.05 });
 
     var body = new THREE.Group();
     body.add(blob(mP, -0.21, 0.0, 0.0, 0.27, 0.31, 0.25, 0.05, 4.2));
@@ -1022,10 +1022,10 @@
   function buildThyroid() {
     var g = new THREE.Group();
     var lt = lobuleTex();
-    var mT = mk(0xd06a70, { rough: 0.36, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff6a7a, ei: 0.08, bump: lt, bumpScale: 0.045 });
-    var mN = mk(0xf09aa0, { rough: 0.32, physical: true, clearcoat: 0.65, ccr: 0.3, emissive: 0xff8090, ei: 0.14 });
-    var mTr = mk(0xe8c2b2, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffd0c0, ei: 0.04 });
-    var mRg = mk(0xd9b29c, { rough: 0.44, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xffc8b0, ei: 0.04 });
+    var mT = mk(0xb86068, { rough: 0.36, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff6a7a, ei: 0.08, bump: lt, bumpScale: 0.045 });
+    var mN = mk(0xd0858c, { rough: 0.32, physical: true, clearcoat: 0.65, ccr: 0.3, emissive: 0xff8090, ei: 0.14 });
+    var mTr = mk(0xd4b2a2, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffd0c0, ei: 0.04 });
+    var mRg = mk(0xc8a692, { rough: 0.44, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xffc8b0, ei: 0.04 });
 
     var body = new THREE.Group();
     // lobes
@@ -1057,9 +1057,9 @@
   function buildIntestines() {
     var g = new THREE.Group();
     var lt = lobuleTex();
-    var mC = mk(0xd6926a, { rough: 0.42, physical: true, clearcoat: 0.42, ccr: 0.4, emissive: 0xff9a5a, ei: 0.06, bump: lt, bumpScale: 0.05 });
-    var mS = mk(0xf0b29a, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.36, emissive: 0xffa888, ei: 0.07, bump: lt, bumpScale: 0.035 });
-    var mAp = mk(0xe8a08a, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffa088, ei: 0.06 });
+    var mC = mk(0xc08a68, { rough: 0.42, physical: true, clearcoat: 0.42, ccr: 0.4, emissive: 0xff9a5a, ei: 0.06, bump: lt, bumpScale: 0.05 });
+    var mS = mk(0xd9a48c, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.36, emissive: 0xffa888, ei: 0.07, bump: lt, bumpScale: 0.035 });
+    var mAp = mk(0xcc9480, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffa088, ei: 0.06 });
 
     // colon haustra trail (cecum -> ascending -> transverse -> descending -> sigmoid -> rectum)
     var colonPts = [
@@ -1119,10 +1119,10 @@
     var cM = curveOf(mainPts, false), cA = curveOf(aPts, false), cB = curveOf(bPts, false);
     var tan = new THREE.Vector3(), q = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1);
 
-    var mWall = mk(0xf08a7a, { rough: 0.3, physical: true, clearcoat: 0.7, ccr: 0.25, emissive: 0xff8a7a, ei: 0.05, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-    var mLumen = mk(0xd9283f, { rough: 0.35, emissive: 0xff3344, ei: 0.25 });
-    var mPlaque = mk(0xf2cf5b, { rough: 0.5, physical: true, clearcoat: 0.3, ccr: 0.5, emissive: 0xffc830, ei: 0.1, bump: poresTex(), bumpScale: 0.05 });
-    var mRbc = mk(0xdc2a2a, { rough: 0.32, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xff3030, ei: 0.2 });
+    var mWall = mk(0xb84442, { rough: 0.3, physical: true, clearcoat: 0.7, ccr: 0.25, emissive: 0xff8a7a, ei: 0.05, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+    var mLumen = mk(0x8a2a2c, { rough: 0.35, emissive: 0xff3344, ei: 0.25 });
+    var mPlaque = mk(0xd9b45a, { rough: 0.5, physical: true, clearcoat: 0.3, ccr: 0.5, emissive: 0xffc830, ei: 0.1, bump: poresTex(), bumpScale: 0.05 });
+    var mRbc = mk(0xa82c2c, { rough: 0.32, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xff3030, ei: 0.2 });
 
     var tubes = new THREE.Group();
     var wallMain = tubeAlong(mWall, cM, 0.24, 22, 56);
@@ -1174,11 +1174,11 @@
 
   function buildSpine() {
     var g = new THREE.Group();
-    var mBone = mk(0xefe7d4, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
-    var mDisc = mk(0xb9e4e0, { rough: 0.24, physical: true, clearcoat: 0.7, ccr: 0.2, emissive: 0x8fd8d4, ei: 0.12, opacity: 0.86 });
-    var mBulge = mk(0xff8a9a, { rough: 0.3, physical: true, clearcoat: 0.6, ccr: 0.25, emissive: 0xff5a78, ei: 0.25 });
-    var mCord = mk(0xf2d9b0, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe2b8, ei: 0.07 });
-    var mNerve = mk(0xffd98a, { rough: 0.36, physical: true, clearcoat: 0.45, ccr: 0.3, emissive: 0xffc860, ei: 0.22 });
+    var mBone = mk(0xe6dcc4, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
+    var mDisc = mk(0xb9d2dc, { rough: 0.24, physical: true, clearcoat: 0.7, ccr: 0.2, emissive: 0x8fd8d4, ei: 0.12, opacity: 0.86 });
+    var mBulge = mk(0xd9666e, { rough: 0.3, physical: true, clearcoat: 0.6, ccr: 0.25, emissive: 0xff5a78, ei: 0.25 });
+    var mCord = mk(0xdcc09a, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe2b8, ei: 0.07 });
+    var mNerve = mk(0xe0c070, { rough: 0.36, physical: true, clearcoat: 0.45, ccr: 0.3, emissive: 0xffc860, ei: 0.22 });
 
     var ys = [0.52, 0.25, -0.02, -0.29, -0.56];
     var bodyGeo = boneCyl(0.23, 0.20);
@@ -1227,9 +1227,9 @@
 
   function buildJoints() {
     var g = new THREE.Group();
-    var mBone = mk(0xf3eee0, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
-    var mCart = mk(0xa8dcff, { rough: 0.2, physical: true, clearcoat: 0.9, ccr: 0.15, emissive: 0x8fd0ff, ei: 0.14 });
-    var mLig = mk(0xe8d2b0, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffe0b8, ei: 0.05 });
+    var mBone = mk(0xe8dfc8, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
+    var mCart = mk(0xb9d6e2, { rough: 0.2, physical: true, clearcoat: 0.9, ccr: 0.15, emissive: 0x8fd0ff, ei: 0.14 });
+    var mLig = mk(0xd4b894, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffe0b8, ei: 0.05 });
 
     // femur
     var fem = new THREE.Group();
@@ -1287,13 +1287,13 @@
     var g = new THREE.Group();
     var R = 0.62;
     var mV = vesselTex();
-    var mScl = mk(0xf4f8fa, { rough: 0.2, physical: true, clearcoat: 1, ccr: 0.08, emissive: 0xfff2f2, ei: 0.05, bump: mV, bumpScale: 0.006 });
-    var mVein = mk(0xd86a72, { rough: 0.4, emissive: 0xff7a84, ei: 0.1 });
+    var mScl = mk(0xeef0ee, { rough: 0.2, physical: true, clearcoat: 1, ccr: 0.08, emissive: 0xfff2f2, ei: 0.05, bump: mV, bumpScale: 0.006 });
+    var mVein = mk(0xb85a60, { rough: 0.4, emissive: 0xff7a84, ei: 0.1 });
     var mIris = new THREE.MeshStandardMaterial({ map: irisTex(), roughness: 0.35, metalness: 0.0, emissive: 0x5a3a18, emissiveIntensity: 0.22 });
     var mPupil = new THREE.MeshStandardMaterial({ color: 0x060606, roughness: 0.25, metalness: 0.0 });
     var mCornea = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false });
-    var mNerve = mk(0xf0d8b8, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe4c4, ei: 0.06, bump: lobuleTex(), bumpScale: 0.02 });
-    var mMus = mk(0xd9867c, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xff9a8c, ei: 0.07, bump: fibersTex(), bumpScale: 0.03 });
+    var mNerve = mk(0xdcc4a2, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe4c4, ei: 0.06, bump: lobuleTex(), bumpScale: 0.02 });
+    var mMus = mk(0xb86a62, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xff9a8c, ei: 0.07, bump: fibersTex(), bumpScale: 0.03 });
 
     var eye = new THREE.Group();
     eye.add(new THREE.Mesh(new THREE.SphereGeometry(R, 56, 40), mScl));
@@ -1356,10 +1356,10 @@
 
   function buildEar() {
     var g = new THREE.Group();
-    var mE = mk(0xf0c4b2, { rough: 0.32, physical: true, clearcoat: 0.65, ccr: 0.28, emissive: 0xffb89e, ei: 0.08, bump: poresTex(), bumpScale: 0.012 });
-    var mAmp = mk(0xf7d2be, { rough: 0.3, physical: true, clearcoat: 0.7, ccr: 0.25, emissive: 0xffc8b0, ei: 0.1 });
-    var mCo = mk(0xf3cdb8, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xffc0a0, ei: 0.09 });
-    var mN = mk(0xf2dcb8, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe4c0, ei: 0.06, bump: fibersTex(), bumpScale: 0.025 });
+    var mE = mk(0xd9b6a4, { rough: 0.32, physical: true, clearcoat: 0.65, ccr: 0.28, emissive: 0xffb89e, ei: 0.08, bump: poresTex(), bumpScale: 0.012 });
+    var mAmp = mk(0xe2c6b2, { rough: 0.3, physical: true, clearcoat: 0.7, ccr: 0.25, emissive: 0xffc8b0, ei: 0.1 });
+    var mCo = mk(0xdcc0aa, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xffc0a0, ei: 0.09 });
+    var mN = mk(0xdcc4a0, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffe4c0, ei: 0.06, bump: fibersTex(), bumpScale: 0.025 });
 
     var body = new THREE.Group();
     // vestibule
@@ -1422,9 +1422,9 @@
   function buildMuscle() {
     var g = new THREE.Group();
     var ft = fibersTex();
-    var mBone = mk(0xf2ecdc, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
-    var mBelly = mk(0xc4423f, { rough: 0.34, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff5a52, ei: 0.08, bump: ft, bumpScale: 0.055 });
-    var mTend = mk(0xf4ead8, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xfff0d8, ei: 0.06, bump: ft, bumpScale: 0.04 });
+    var mBone = mk(0xe6dcc4, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
+    var mBelly = mk(0xa63a34, { rough: 0.34, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff5a52, ei: 0.08, bump: ft, bumpScale: 0.055 });
+    var mTend = mk(0xe6dcc4, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xfff0d8, ei: 0.06, bump: ft, bumpScale: 0.04 });
 
     var arm = new THREE.Group();
     // fusiform muscle belly (lathe spindle, slightly flattened)
@@ -1464,13 +1464,13 @@
 
   function buildSkin(opts) {
     var g = new THREE.Group();
-    var mFat = mk(0xf6dd8f, { rough: 0.5, physical: true, clearcoat: 0.3, ccr: 0.5, emissive: 0xffe09a, ei: 0.05, bump: lobuleTex(), bumpScale: 0.04 });
-    var mDerm = mk(0xe69c8a, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffa890, ei: 0.06, bump: poresTex(), bumpScale: 0.03 });
-    var mEpi = mk(0xf0c4a4, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xffd0b0, ei: 0.06, bump: poresTex(), bumpScale: 0.012 });
-    var mArt = mk(0xd83a3a, { rough: 0.34, emissive: 0xff4a4a, ei: 0.2 });
-    var mVein = mk(0x4f6fd0, { rough: 0.34, emissive: 0x4a6ae0, ei: 0.2 });
+    var mFat = mk(0xe2c87a, { rough: 0.5, physical: true, clearcoat: 0.3, ccr: 0.5, emissive: 0xffe09a, ei: 0.05, bump: lobuleTex(), bumpScale: 0.04 });
+    var mDerm = mk(0xc98a78, { rough: 0.45, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xffa890, ei: 0.06, bump: poresTex(), bumpScale: 0.03 });
+    var mEpi = mk(0xd9a888, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xffd0b0, ei: 0.06, bump: poresTex(), bumpScale: 0.012 });
+    var mArt = mk(0xb83838, { rough: 0.34, emissive: 0xff4a4a, ei: 0.2 });
+    var mVein = mk(0x4464a8, { rough: 0.34, emissive: 0x4a6ae0, ei: 0.2 });
     var mHair = mk(0x5a3a2a, { rough: 0.45, emissive: 0x6a4630, ei: 0.05 });
-    var mGl = mk(0xf2c66a, { rough: 0.35, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xffd27a, ei: 0.08 });
+    var mGl = mk(0xd9b060, { rough: 0.35, physical: true, clearcoat: 0.6, ccr: 0.3, emissive: 0xe2655a, ei: 0.08 });
 
     // layered block: fat / dermis / epidermis
     var fat = slab(mFat, 1.9, 0.34, 0.9, 0.08); fat.position.set(0, -0.36, 0); g.add(fat);
@@ -1504,7 +1504,7 @@
 
     var top = 0.385;
     var isShingles = !!(opts && opts.diseaseId === 'shingles');
-    var mLes = mk(0xe04848, { rough: 0.34, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff4a4a, ei: 0.22, opacity: 0.94 });
+    var mLes = mk(0xcc4040, { rough: 0.34, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff4a4a, ei: 0.22, opacity: 0.94 });
     var mVes = new THREE.MeshPhysicalMaterial({ color: 0xfff1e0, roughness: 0.1, metalness: 0.0, clearcoat: 1, clearcoatRoughness: 0.06, emissive: 0xffd8b0, emissiveIntensity: 0.14, transparent: true, opacity: 0.86 });
     var hotspot, lesionGrp = new THREE.Group();
     if (isShingles) {
@@ -1546,11 +1546,11 @@
   function buildNerves() {
     var g = new THREE.Group();
     var ft = fibersTex();
-    var mAx = mk(0xf2b3a0, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffb8a0, ei: 0.08, bump: ft, bumpScale: 0.03 });
-    var mDmg = mk(0xe8c6a8, { rough: 0.42, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xff7040, ei: 0.22, bump: poresTex(), bumpScale: 0.04 });
-    var mEpi = mk(0xf2c4b0, { rough: 0.3, physical: true, clearcoat: 0.5, ccr: 0.25, emissive: 0xffc0a8, ei: 0.03, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
-    var mNode = mk(0xffc9b4, { rough: 0.38, emissive: 0xffd0b8, ei: 0.12 });
-    var mVas = mk(0xe04848, { rough: 0.35, emissive: 0xff5050, ei: 0.15 });
+    var mAx = mk(0xe0c070, { rough: 0.4, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffb8a0, ei: 0.08, bump: ft, bumpScale: 0.03 });
+    var mDmg = mk(0xc9a05c, { rough: 0.42, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xff7040, ei: 0.22, bump: poresTex(), bumpScale: 0.04 });
+    var mEpi = mk(0xe6cd8a, { rough: 0.3, physical: true, clearcoat: 0.5, ccr: 0.25, emissive: 0xffc0a8, ei: 0.03, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide });
+    var mNode = mk(0xe6c97a, { rough: 0.38, emissive: 0xffd0b8, ei: 0.12 });
+    var mVas = mk(0xb83a3c, { rough: 0.35, emissive: 0xff5050, ei: 0.15 });
 
     // axon strands through the whole nerve
     [[0.0, 0.03], [0.03, -0.012], [-0.02, -0.03], [-0.012, 0.022]].forEach(function (o) {
@@ -1569,7 +1569,7 @@
           g.add(blob(mDmg, cx + (rnd() - 0.5) * 0.26, Math.cos(a) * 0.055, Math.sin(a) * 0.055, 0.07 + rnd() * 0.03, 0.05, 0.05, 0.08, 5));
         }
       } else {
-        var m = mk(0xf6ead8, { rough: 0.28, physical: true, clearcoat: 0.78, ccr: 0.18, emissive: 0xffe8c0, ei: 0.07 });
+        var m = mk(0xe6dcc4, { rough: 0.28, physical: true, clearcoat: 0.78, ccr: 0.18, emissive: 0xffe8c0, ei: 0.07 });
         myeMats.push({ mat: m, cx: cx });
         g.add(cap(m, 0.12, 0.15, cx, 0, 0, true));
       }
@@ -1621,6 +1621,6 @@
     isOpen: function () { return !!S; },
     has: function (id) { return !!BUILDERS[id]; },
     ids: function () { return Object.keys(BUILDERS); },
-    version: '1.0.0'
+    version: '2.0.0'
   };
 })();
