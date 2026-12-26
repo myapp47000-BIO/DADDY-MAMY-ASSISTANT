@@ -1,7 +1,7 @@
 /* رفيق المسنّ — Service Worker: تخزين مؤقت شامل للعمل دون اتصال */
 'use strict';
 
-var VERSION = '2.4.0';
+var VERSION = '2.5.0';
 var CACHE = 'rafiq-almusin-v' + VERSION;
 
 var ASSETS = [

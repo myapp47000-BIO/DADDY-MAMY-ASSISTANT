@@ -359,20 +359,6 @@ function makeDotTexture() {
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
-function makeGlowTexture() {
-  var c = document.createElement('canvas');
-  c.width = c.height = 256;
-  var g = c.getContext('2d');
-  var grad = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grad.addColorStop(0.0, 'rgba(190,220,230,0.45)');
-  grad.addColorStop(0.35, 'rgba(90,140,150,0.18)');
-  grad.addColorStop(1.0, 'rgba(20,40,50,0)');
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
-  var tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
 
 /* ====================== world ====================== */
 function trIn(lang, key) {
@@ -398,48 +384,15 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
   camera.position.set(0, 0.04, 4.95);
   camera.lookAt(0, 0, 0);
 
-  scene.add(new THREE.HemisphereLight(0xf4f7f8, 0x161a1c, 0.95));
-  var key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.2, 3.4, 4.2); scene.add(key);
-  var rim = new THREE.DirectionalLight(0xbcd8e2, 0.8); rim.position.set(-3.0, 1.6, -2.6); scene.add(rim);
-  var fill = new THREE.DirectionalLight(0xfff2e0, 0.55); fill.position.set(-2.0, -1.2, 2.6); scene.add(fill);
+  if (api && api.env) scene.environment = api.env;
+  scene.add(new THREE.HemisphereLight(0xf4f7f8, 0x101214, 0.5));
+  var key = new THREE.DirectionalLight(0xfff6ee, 2.7); key.position.set(2.4, 3.2, 4.0); scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbcd8e2, 1.35); rim.position.set(-3.2, 1.6, -2.6); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xfff2e0, 0.8); fill.position.set(-2.2, -1.8, 2.6); scene.add(fill);
+  var back = new THREE.DirectionalLight(0xdfe8ee, 0.85); back.position.set(0.5, 0.6, -4.0); scene.add(back);
 
   var root = new THREE.Group();
   scene.add(root);
-
-  // floor glow + rings + particles
-  var glowTex = makeGlowTexture();
-  var floorGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(2.6, 2.6),
-    new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending })
-  );
-  floorGlow.rotation.x = -Math.PI / 2;
-  floorGlow.position.y = -1.0;
-  root.add(floorGlow);
-  var ringGeo = new THREE.RingGeometry(0.62, 0.628, 72);
-  var floorRingMat = new THREE.MeshBasicMaterial({ color: 0xb8d4dc, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false });
-  var floorRing = new THREE.Mesh(ringGeo, floorRingMat);
-  floorRing.rotation.x = -Math.PI / 2;
-  floorRing.position.y = -0.995;
-  root.add(floorRing);
-  var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.34, 0.346, 64), floorRingMat.clone());
-  ring2.material.opacity = 0.20;
-  ring2.rotation.x = -Math.PI / 2;
-  ring2.position.y = -0.99;
-  root.add(ring2);
-
-  var pGeo = new THREE.BufferGeometry();
-  var pCount = 110;
-  var pArr = new Float32Array(pCount * 3);
-  for (var pi = 0; pi < pCount; pi++) {
-    var ang = (pi / pCount) * Math.PI * 2 * 7.3;
-    var rad = 0.32 + (pi % 13) * 0.045;
-    pArr[pi * 3] = Math.cos(ang) * rad;
-    pArr[pi * 3 + 1] = -1.0 + ((pi * 37) % 100) / 100 * 2.15;
-    pArr[pi * 3 + 2] = Math.sin(ang) * rad * 0.8 - 0.1;
-  }
-  pGeo.setAttribute('position', new THREE.BufferAttribute(pArr, 3));
-  var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xbfd9e0, size: 0.013, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending }));
-  root.add(particles);
 
   // layered anatomical body (skin / muscles / skeleton)
   var bodyRig = (window.RafiqBody3D && window.RafiqBody3D.build) ? window.RafiqBody3D.build(THREE) : null;
@@ -636,11 +589,6 @@ function buildWorld(cfg, lang, labelsDict, labelsEl, reduced, api) {
       rpl.sp.scale.set(rs, rs, 1);
       rpl.sp.material.opacity = reduced ? 0.55 : (1 - ph) * (1 - ph) * 0.9;
     }
-    // ambience
-    if (!reduced) {
-      particles.rotation.y = t * 0.045;
-      floorRingMat.opacity = 0.24 + 0.08 * Math.sin(t * 1.4);
-    }
     // labels (sorted by anchor height, with collision avoidance)
     var vis = [];
     for (var li2 = 0; li2 < labelItems.length; li2++) {
@@ -719,6 +667,32 @@ function mount(stage, disease, lang) {
     } catch (e) { renderer = null; }
   }
 
+  var envRT = null;
+  if (renderer) {
+    try {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      var es = new THREE.Scene();
+      es.background = new THREE.Color(0x07080a);
+      var pg = new THREE.PlaneGeometry(1, 1);
+      function epanel(col, k, x, y, z, sx, sy) {
+        var m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
+        m.position.set(x, y, z); m.scale.set(sx, sy, 1); m.lookAt(0, 0, 0); es.add(m);
+      }
+      epanel(0xffffff, 5.2, 3.0, 4.0, 4.5, 6, 5);
+      epanel(0xdce8ff, 2.2, -5.0, 1.6, 1.5, 4, 6);
+      epanel(0xffe6cc, 2.4, -2.6, 1.6, -4.6, 4, 3);
+      epanel(0xfff0dc, 1.6, 1.0, -3.6, 3.4, 4, 3);
+      epanel(0xffffff, 3.0, 2.6, 2.2, -4.0, 3, 4);
+      epanel(0xffffff, 5.8, 0, 6.5, 0, 6, 6);
+      envRT = pmrem.fromScene(es, 0.035);
+      pg.dispose();
+      es.traverse(function (o) { if (o.material) { try { o.material.dispose(); } catch (e) {} } });
+      pmrem.dispose();
+    } catch (e) { envRT = null; }
+  }
+
   var inst = { dispose: disposeFn };
   activeInstance = inst;
 
@@ -750,6 +724,8 @@ function mount(stage, disease, lang) {
     organOverlay.hidden = false;
     organOverlay.classList.add('is-open');
     stage.classList.add('organ-open');
+    var hub = stage.closest && stage.closest('.sim-hub-container');
+    if (hub) hub.classList.add('organ-live');
     if (layersEl) layersEl.hidden = true;
     stop();
     var ok = false;
@@ -773,6 +749,9 @@ function mount(stage, disease, lang) {
           close: trIn(lang, 'organClose'),
           auto: trIn(lang, 'organAuto'),
           reset: trIn(lang, 'organReset'),
+          tour: trIn(lang, 'organTour'),
+          tourStop: trIn(lang, 'organTourStop'),
+          parts: trIn(lang, 'organPartsAria'),
           fallbackTitle: trIn(lang, 'simFallbackTitle'),
           fallbackText: trIn(lang, 'simFallbackText')
         },
@@ -786,6 +765,7 @@ function mount(stage, disease, lang) {
       organOverlay.classList.remove('is-open');
       organOverlay.hidden = true;
       stage.classList.remove('organ-open');
+      if (hub) hub.classList.remove('organ-live');
       if (layersEl) layersEl.hidden = false;
       start();
     }
@@ -798,6 +778,8 @@ function mount(stage, disease, lang) {
     organOverlay.classList.remove('is-open');
     organOverlay.hidden = true;
     stage.classList.remove('organ-open');
+    var hubl = stage.closest && stage.closest('.sim-hub-container');
+    if (hubl) hubl.classList.remove('organ-live');
     if (layersEl) layersEl.hidden = false;
     var trig = organTrigger;
     organTrigger = null;
@@ -813,6 +795,8 @@ function mount(stage, disease, lang) {
     if (layersEl && layersEl.parentNode) { try { layersEl.parentNode.removeChild(layersEl); } catch (e) {} }
     layersEl = null;
     if (stage) stage.classList.remove('organ-open');
+    var hubd = stage && stage.closest && stage.closest('.sim-hub-container');
+    if (hubd) hubd.classList.remove('organ-live');
     running = false;
     if (raf) cancelAnimationFrame(raf);
     try { ac.abort(); } catch (e) {}
@@ -835,6 +819,7 @@ function mount(stage, disease, lang) {
         }
         renderer.dispose();
       } catch (e) {}
+      if (envRT) { try { envRT.dispose(); } catch (e) {} envRT = null; }
     }
   }
 
@@ -859,7 +844,7 @@ function mount(stage, disease, lang) {
     return;
   }
 
-  W = buildWorld(cfg, lang, labelsDict, labelsEl, reduced, { openOrgan: openOrgan });
+  W = buildWorld(cfg, lang, labelsDict, labelsEl, reduced, { openOrgan: openOrgan, env: envRT ? envRT.texture : null });
   var st = W.state;
 
   var ZOOM_MIN = 3.3, ZOOM_MAX = 6.8;
@@ -1103,7 +1088,7 @@ function mount(stage, disease, lang) {
 window.RafiqSim = {
   mount: mount,
   destroy: destroy,
-  version: '2.4.0',
+  version: '2.5.0',
   isOrganOpen: function () { return !!(activeInstance && activeInstance.isOrganOpen && activeInstance.isOrganOpen()); },
   closeOrgan: function () { if (activeInstance && activeInstance.closeOrgan) activeInstance.closeOrgan(); },
   openOrgan: function (organId, lesionText) {

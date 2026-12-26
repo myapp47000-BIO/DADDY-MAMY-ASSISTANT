@@ -6,6 +6,7 @@
   var S = null;
   var seed = 20261221;
   var FOV = 32;
+  var SVGNS = 'http://www.w3.org/2000/svg';
 
   function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
   function frac(x) { return x - Math.floor(x); }
@@ -25,7 +26,8 @@
       roughness: o.rough != null ? o.rough : 0.45,
       metalness: o.metal != null ? o.metal : 0.02,
       emissive: (function () { var em = o.emissive === undefined ? color : (o.emissive || 0x000000); return em ? new THREE.Color(em).multiplyScalar(0.45).getHex() : 0x000000; })(),
-      emissiveIntensity: o.ei != null ? o.ei : 0.05
+      emissiveIntensity: o.ei != null ? o.ei : 0.05,
+      envMapIntensity: o.env != null ? o.env : 0.85
     };
     var mat;
     if (o.physical) {
@@ -35,6 +37,8 @@
     } else {
       mat = new THREE.MeshStandardMaterial(p);
     }
+    if (o.map) { mat.map = o.map; }
+    if (o.tint != null) mat.color.setHex(o.tint);
     if (o.bump) { mat.bumpMap = o.bump; mat.bumpScale = o.bumpScale != null ? o.bumpScale : 0.02; }
     if (o.opacity != null) { mat.transparent = true; mat.opacity = o.opacity; mat.depthWrite = o.depthWrite != null ? o.depthWrite : false; }
     if (o.side) mat.side = o.side;
@@ -133,7 +137,7 @@
       g.fillStyle = gr; g.fillRect(0, 0, w, h);
     }, size, size, false, true);
   }
-  function ringSpriteTex() { return radialCanvasTex([[0, 'rgba(255,255,255,0)'], [0.34, 'rgba(255,255,255,0.10)'], [0.62, 'rgba(255,255,255,0.95)'], [0.78, 'rgba(255,255,255,0.28)'], [1, 'rgba(255,255,255,0)']]); }
+  function ringSpriteTex() { return radialCanvasTex([[0, 'rgba(255,255,255,0)'], [0.34, 'rgba(255,255,255,0.04)'], [0.62, 'rgba(255,255,255,0.62)'], [0.78, 'rgba(255,255,255,0.18)'], [1, 'rgba(255,255,255,0)']]); }
   function dotSpriteTex() { return radialCanvasTex([[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,0.55)'], [1, 'rgba(255,255,255,0)']], 64); }
   function floorGlowTex(hex) { return radialCanvasTex([[0, rgbaOf(hex, 0.5)], [0.4, rgbaOf(hex, 0.2)], [1, rgbaOf(hex, 0)]], 256); }
   function floorShadowTex() { return radialCanvasTex([[0, 'rgba(0,0,0,0.62)'], [0.55, 'rgba(0,0,0,0.3)'], [1, 'rgba(0,0,0,0)']], 256); }
@@ -224,8 +228,106 @@
       g.fillStyle = '#050505'; g.beginPath(); g.arc(cx, cy, R * 0.3, 0, Math.PI * 2); g.fill();
     }, 512, 512, false, true);
   }
+  function heartTex() {
+    return dataTex(function (g, w, h) {
+      g.fillStyle = '#9c282c'; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 70; i++) {
+        var x = rnd() * w, y = rnd() * h, r = 24 + rnd() * 60;
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        var dark = rnd() > 0.5;
+        gr.addColorStop(0, dark ? 'rgba(102,18,26,.5)' : 'rgba(196,72,62,.42)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.lineCap = 'round';
+      for (i = 0; i < 46; i++) {
+        var vx = rnd() * w, vy = rnd() * h;
+        g.strokeStyle = 'rgba(58,10,14,.5)'; g.lineWidth = 2 + rnd() * 4;
+        g.beginPath(); g.moveTo(vx, vy);
+        g.bezierCurveTo(vx + (rnd() - 0.5) * 90, vy + (rnd() - 0.5) * 90, vx + (rnd() - 0.5) * 110, vy + (rnd() - 0.5) * 110, vx + (rnd() - 0.5) * 90, vy + (rnd() - 0.5) * 90);
+        g.stroke();
+        g.strokeStyle = 'rgba(218,88,72,.42)'; g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(vx + 2, vy + 2);
+        g.quadraticCurveTo(vx + (rnd() - 0.5) * 70, vy + (rnd() - 0.5) * 70, vx + (rnd() - 0.5) * 80, vy + (rnd() - 0.5) * 80);
+        g.stroke();
+      }
+      for (i = 0; i < 14; i++) {
+        var fx = rnd() * w, fy = rnd() * h, fr = 10 + rnd() * 22;
+        var fg = g.createRadialGradient(fx + fr * 0.25, fy + fr * 0.2, fr * 0.15, fx, fy, fr);
+        fg.addColorStop(0, 'rgba(240,190,92,.9)');
+        fg.addColorStop(0.55, 'rgba(214,150,58,.74)');
+        fg.addColorStop(1, 'rgba(190,120,40,0)');
+        g.fillStyle = fg; g.beginPath(); g.arc(fx, fy, fr, 0, Math.PI * 2); g.fill();
+      }
+    }, 512, 512, true, true);
+  }
+  function lungTex() {
+    return dataTex(function (g, w, h) {
+      g.fillStyle = '#bb7472'; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 90; i++) {
+        var x = rnd() * w, y = rnd() * h, r = 18 + rnd() * 46;
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, rnd() > 0.5 ? 'rgba(226,156,146,.46)' : 'rgba(126,60,64,.5)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.lineWidth = 1;
+      for (i = 0; i < 130; i++) {
+        var lx = rnd() * w, ly = rnd() * h;
+        g.strokeStyle = 'rgba(112,64,66,.28)';
+        g.beginPath(); g.moveTo(lx, ly);
+        g.lineTo(lx + (rnd() - 0.5) * 44, ly + (rnd() - 0.5) * 44);
+        g.stroke();
+      }
+      for (i = 0; i < 190; i++) {
+        g.fillStyle = 'rgba(52,32,34,' + (0.12 + rnd() * 0.24) + ')';
+        g.beginPath(); g.arc(rnd() * w, rnd() * h, 0.8 + rnd() * 2.1, 0, Math.PI * 2); g.fill();
+      }
+    }, 512, 512, true, true);
+  }
+  function brainTex() {
+    return dataTex(function (g, w, h) {
+      g.fillStyle = '#bd7c75'; g.fillRect(0, 0, w, h);
+      for (var i = 0; i < 60; i++) {
+        var x = rnd() * w, y = rnd() * h, r = 20 + rnd() * 44;
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, rnd() > 0.5 ? 'rgba(226,158,146,.42)' : 'rgba(134,68,68,.48)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      g.lineCap = 'round';
+      for (i = 0; i < 150; i++) {
+        var sx = rnd() * w, sy = rnd() * h;
+        g.strokeStyle = i % 3 === 0 ? 'rgba(232,172,160,.5)' : 'rgba(112,54,56,.52)';
+        g.lineWidth = 3 + rnd() * 4;
+        g.beginPath(); g.moveTo(sx, sy);
+        g.bezierCurveTo(sx + (rnd() - 0.5) * 80, sy + (rnd() - 0.5) * 80, sx + (rnd() - 0.5) * 100, sy + (rnd() - 0.5) * 100, sx + (rnd() - 0.5) * 70, sy + (rnd() - 0.5) * 70);
+        g.stroke();
+      }
+    }, 512, 512, true, true);
+  }
+  function muscleTex() {
+    return dataTex(function (g, w, h) {
+      g.fillStyle = '#962c27'; g.fillRect(0, 0, w, h);
+      for (var x = 0; x < w; x += 5) {
+        var v = Math.sin(x * 0.05) * 10 + (rnd() - 0.5) * 26;
+        g.fillStyle = 'rgba(' + Math.round(168 + v) + ',' + Math.round(60 + v * 0.5) + ',' + Math.round(52 + v * 0.4) + ',.55)';
+        g.fillRect(x, 0, 2.6, h);
+      }
+      for (var i = 0; i < 110; i++) {
+        var sx = rnd() * w, sy = rnd() * h;
+        g.strokeStyle = rnd() > 0.5 ? 'rgba(206,96,82,.35)' : 'rgba(92,22,20,.42)';
+        g.lineWidth = 1 + rnd() * 2;
+        g.beginPath(); g.moveTo(sx, sy);
+        g.bezierCurveTo(sx + (rnd() - 0.5) * 30, sy + 30 + rnd() * 30, sx + (rnd() - 0.5) * 30, sy + 60 + rnd() * 40, sx + (rnd() - 0.5) * 24, sy + 100 + rnd() * 40);
+        g.stroke();
+      }
+    }, 512, 512, true, true);
+  }
 
   /* ====================== DOM icons ====================== */
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z"/></svg>';
+  var ICON_STOP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
   var ICON_ROT = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>';
   var ICON_RESET = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4"/></svg>';
   var ICON_CLOSE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
@@ -255,6 +357,32 @@
   /* __REGISTER__ */
 
   /* ====================== viewer ====================== */
+  function makeEnvMap(renderer, accentHex) {
+    var pm = new THREE.PMREMGenerator(renderer);
+    var es = new THREE.Scene();
+    es.background = new THREE.Color(0x07080a);
+    var geo = new THREE.PlaneGeometry(1, 1);
+    var mats = [];
+    function panel(color, k, x, y, z, sx, sy) {
+      var m = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(k), side: THREE.DoubleSide });
+      mats.push(m);
+      var mesh = new THREE.Mesh(geo, m);
+      mesh.position.set(x, y, z); mesh.scale.set(sx, sy, 1); mesh.lookAt(0, 0, 0);
+      es.add(mesh);
+    }
+    panel(0xffffff, 5.4, 3.0, 4.0, 4.5, 6, 5);
+    panel(0xdce8ff, 2.4, -5.0, 1.6, 1.5, 4, 6);
+    panel(accentHex, 3.0, -2.6, 1.6, -4.6, 4, 3);
+    panel(0xfff0dc, 1.8, 1.0, -3.6, 3.4, 4, 3);
+    panel(0xffffff, 3.2, 2.6, 2.2, -4.0, 3, 4);
+    panel(0xffffff, 6.2, 0, 6.5, 0, 6, 6);
+    var rt = pm.fromScene(es, 0.035);
+    geo.dispose();
+    mats.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+    pm.dispose();
+    return rt;
+  }
+
   function open(overlay, opts) {
     close();
     if (!overlay || !opts || !opts.THREE) return false;
@@ -265,8 +393,9 @@
 
     var L = opts.labels || {};
     var reduced = !!opts.reduced;
+    var lang = opts.lang === 'fr' ? 'fr' : 'ar';
     var prevFocus = document.activeElement;
-    var accentHex = opts.accent || '#ff5c6b';
+    var accentHex = opts.accent || '#ff7a3d';
 
     overlay.hidden = false;
     overlay.classList.add('is-open');
@@ -277,17 +406,23 @@
           '<span class="organ-kicker"></span>' +
           '<strong class="organ-name"></strong>' +
           '<span class="organ-lesion"></span>' +
+          '<div class="organ-tabs" role="tablist"></div>' +
         '</div>' +
         '<div class="organ-tools">' +
           '<button type="button" class="organ-tool organ-auto" aria-pressed="false"></button>' +
-          '<button type="button" class="organ-tool organ-reset"></button>' +
           '<button type="button" class="organ-tool organ-close"></button>' +
         '</div>' +
       '</div>' +
-      '<div class="organ-hotspot-label"></div>' +
+      '<svg class="organ-lines" aria-hidden="true"></svg>' +
+      '<div class="organ-calls"></div>' +
+      '<div class="organ-caption" hidden><span class="organ-caption-k"></span><strong class="organ-caption-t"></strong><p class="organ-caption-d"></p></div>' +
       '<div class="organ-bottom">' +
         '<span class="organ-hint">' + ICON_MOVE + '<span></span></span>' +
-        '<button type="button" class="organ-back">' + ICON_BACK + '<span></span></button>' +
+        '<div class="organ-ctrl">' +
+          '<button type="button" class="organ-round organ-reset"></button>' +
+          '<button type="button" class="organ-tour" aria-pressed="false"><span class="organ-tour-ic"></span><span class="organ-tour-tx"></span></button>' +
+          '<button type="button" class="organ-round organ-back"></button>' +
+        '</div>' +
       '</div>' +
       '<div class="organ-fallback" hidden><strong></strong><span></span></div>';
 
@@ -295,28 +430,35 @@
     var elKicker = overlay.querySelector('.organ-kicker');
     var elName = overlay.querySelector('.organ-name');
     var elLesion = overlay.querySelector('.organ-lesion');
-    var elHotLabel = overlay.querySelector('.organ-hotspot-label');
+    var elTabs = overlay.querySelector('.organ-tabs');
+    var elLines = overlay.querySelector('.organ-lines');
+    var elCalls = overlay.querySelector('.organ-calls');
+    var elCaption = overlay.querySelector('.organ-caption');
+    var elCapK = overlay.querySelector('.organ-caption-k');
+    var elCapT = overlay.querySelector('.organ-caption-t');
+    var elCapD = overlay.querySelector('.organ-caption-d');
     var elHintBox = overlay.querySelector('.organ-hint');
     var elHint = elHintBox.querySelector('span');
     var elBack = overlay.querySelector('.organ-back');
-    var elBackTxt = elBack.querySelector('span');
     var btnAuto = overlay.querySelector('.organ-auto');
     var btnReset = overlay.querySelector('.organ-reset');
+    var btnTour = overlay.querySelector('.organ-tour');
+    var elTourIc = btnTour.querySelector('.organ-tour-ic');
+    var elTourTx = btnTour.querySelector('.organ-tour-tx');
     var btnClose = overlay.querySelector('.organ-close');
     var elFallback = overlay.querySelector('.organ-fallback');
 
     btnAuto.innerHTML = ICON_ROT;
     btnReset.innerHTML = ICON_RESET;
     btnClose.innerHTML = ICON_CLOSE;
+    elBack.innerHTML = ICON_BACK;
 
     elKicker.textContent = L.badge || '3D';
     elName.textContent = L.organ || '';
     var lesion = L.lesion || L.organ || '';
     elLesion.textContent = lesion;
     if (!L.organ || lesion === L.organ) elLesion.hidden = true;
-    elHotLabel.textContent = lesion;
     elHint.textContent = L.hint || '';
-    elBackTxt.textContent = L.back || '';
     btnClose.setAttribute('aria-label', L.close || '');
     btnClose.title = L.close || '';
     btnAuto.setAttribute('aria-label', L.auto || '');
@@ -324,46 +466,123 @@
     btnReset.setAttribute('aria-label', L.reset || '');
     btnReset.title = L.reset || '';
     elBack.setAttribute('aria-label', L.back || '');
+    elBack.title = L.back || '';
+    btnTour.setAttribute('aria-label', L.tour || '');
+    elTourTx.textContent = L.tour || '';
+    elTourIc.innerHTML = ICON_PLAY;
+    elTabs.setAttribute('aria-label', L.parts || '');
     elFallback.querySelector('strong').textContent = L.fallbackTitle || '';
     elFallback.querySelector('span').textContent = L.fallbackText || '';
 
     var s = {
       overlay: overlay, opts: opts, prevFocus: prevFocus, ac: new AbortController(),
-      hasGL: false, renderer: null, scene: null, camera: null, pivot: null, model: null, root: null,
-      hs: null, hsRing: null, hsDot: null, hsLight: null, ringMat: null,
+      hasGL: false, renderer: null, scene: null, camera: null, pivot: null, focusG: null, model: null, root: null,
+      hs: null, hsRing: null, hsDot: null, hsLight: null, envRT: null,
       raf: 0, running: false, ro: null, io: null,
-      reduced: reduced, auto: !reduced, dirty: true,
-      w: 1, h: 1, rotY: 0, rotX: 0, velY: 0, baseY: -0.38, tilt: 0.10,
+      reduced: reduced, auto: false, dirty: true,
+      w: 1, h: 1, rotY: 0, rotX: 0, rotYTarget: 0, rotXTarget: 0, velY: 0, baseY: -0.38, tilt: 0.10,
       curDist: 4, distTarget: 4, fitD: 4, curInit: false,
+      focus: { x: 0, y: 0, z: 0 }, focusT: { x: 0, y: 0, z: 0 },
+      parts: [], views: [], calls: [], tabs: [], activeTab: -1, tour: { on: false, i: 0, t: 0 }, topBase: 104,
       drag: null, ptrs: {}, pinch: null, t0: performance.now(), lastNow: 0, beatAcc: 0
     };
     S = s;
 
+    function nearestAngle(cur, target) { return target + Math.round((cur - target) / (Math.PI * 2)) * Math.PI * 2; }
+    function syncAuto() { btnAuto.setAttribute('aria-pressed', s.auto ? 'true' : 'false'); }
+    function setTab(i) {
+      s.activeTab = i;
+      s.tabs.forEach(function (b, k) {
+        b.classList.toggle('is-active', k === i);
+        b.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+    }
+    function setTour(on) {
+      s.tour.on = on;
+      btnTour.classList.toggle('is-on', on);
+      btnTour.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btnTour.setAttribute('aria-label', on ? (L.tourStop || '') : (L.tour || ''));
+      elTourIc.innerHTML = on ? ICON_STOP : ICON_PLAY;
+      elTourTx.textContent = on ? (L.tourStop || '') : (L.tour || '');
+      elCaption.hidden = !on;
+      if (!on) {
+        s.calls.forEach(function (c) { c.label.classList.remove('is-active'); });
+        elCaption.classList.remove('is-in');
+      } else {
+        elCaption.classList.add('is-in');
+      }
+      s.dirty = true;
+    }
+    function resetView() {
+      s.velY = 0;
+      s.rotYTarget = nearestAngle(s.rotY, s.baseY);
+      s.rotXTarget = clamp(s.tilt, -1.15, 1.15);
+      s.focusT.x = 0; s.focusT.y = 0; s.focusT.z = 0;
+      s.distTarget = zoomClamp(s.fitD);
+      s.dirty = true;
+    }
+    function tourStep(i) {
+      var parts = s.parts;
+      if (!parts.length) return;
+      var n = parts.length;
+      s.tour.i = ((i % n) + n) % n;
+      s.tour.t = 0;
+      var p = parts[s.tour.i];
+      var f = p.at;
+      var ry = Math.atan2(-f[0], f[2]);
+      var rx = Math.atan2(f[1], Math.hypot(f[0], f[2])) * 0.85;
+      s.rotYTarget = nearestAngle(s.rotY, ry);
+      s.rotXTarget = clamp(rx, -0.8, 0.8);
+      s.focusT.x = f[0]; s.focusT.y = f[1]; s.focusT.z = f[2];
+      s.distTarget = zoomClamp(s.fitD * 0.86);
+      s.auto = false; syncAuto(); s.velY = 0;
+      setTab(-1);
+      elCapK.textContent = (s.tour.i + 1) + ' / ' + n;
+      elCapT.textContent = lang === 'fr' ? p.fr : p.ar;
+      elCapD.textContent = (lang === 'fr' ? p.dFr : p.dAr) || '';
+      s.calls.forEach(function (c) { c.label.classList.toggle('is-active', c.idx === s.tour.i); });
+      s.dirty = true;
+    }
     function requestClose(e) {
       if (e) e.preventDefault();
       if (typeof opts.onClose === 'function') opts.onClose();
       else close();
     }
-    function resetView() {
-      s.rotY = s.baseY; s.rotX = s.tilt; s.velY = 0;
-      s.distTarget = s.fitD; s.curDist = s.fitD; s.dirty = true;
-    }
+
     btnClose.addEventListener('click', requestClose, { signal: s.ac.signal });
     elBack.addEventListener('click', requestClose, { signal: s.ac.signal });
     btnAuto.addEventListener('click', function () {
       if (S !== s) return;
       s.auto = !s.auto;
-      btnAuto.setAttribute('aria-pressed', s.auto ? 'true' : 'false');
+      syncAuto();
+      if (s.auto) {
+        if (s.tour.on) setTour(false);
+        s.rotYTarget = s.rotY; s.rotXTarget = s.rotX; s.velY = 0;
+        s.focusT.x = 0; s.focusT.y = 0; s.focusT.z = 0;
+        s.distTarget = zoomClamp(s.fitD);
+        s.calls.forEach(function (c) { c.label.classList.remove('is-active'); });
+        setTab(-1);
+      }
       s.dirty = true;
     }, { signal: s.ac.signal });
     btnReset.addEventListener('click', function () {
       if (S !== s) return;
+      if (s.tour.on) setTour(false);
+      s.auto = false; syncAuto();
       resetView();
     }, { signal: s.ac.signal });
-    btnAuto.setAttribute('aria-pressed', s.auto ? 'true' : 'false');
+    btnTour.addEventListener('click', function () {
+      if (S !== s || !s.parts.length) return;
+      if (s.tour.on) { setTour(false); resetView(); }
+      else { setTour(true); tourStep(s.tour.i); }
+    }, { signal: s.ac.signal });
+    btnAuto.setAttribute('aria-pressed', 'false');
     overlay.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { requestClose(e); return; }
       if (e.key !== 'Tab') return;
-      var f = [btnAuto, btnReset, btnClose, elBack].filter(function (b) { return !b.hidden && b.offsetParent !== null; });
+      var f = Array.prototype.slice.call(overlay.querySelectorAll('button')).filter(function (b) {
+        return !b.hidden && b.offsetParent !== null && !b.disabled;
+      });
       if (!f.length) return;
       var idx = f.indexOf(document.activeElement);
       if (e.shiftKey && idx <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
@@ -375,7 +594,7 @@
       var renderer = new THREE.WebGLRenderer({ canvas: elCanvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.0;
       s.renderer = renderer;
 
       var accentCol = new THREE.Color(accentHex);
@@ -383,54 +602,49 @@
       var camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
       s.scene = scene; s.camera = camera;
 
-      scene.add(new THREE.HemisphereLight(0xeef1f2, 0x262422, 0.80));
-      var keyL = new THREE.DirectionalLight(0xffffff, 2.1); keyL.position.set(2.4, 3.2, 4.0); scene.add(keyL);
-      var rimL = new THREE.DirectionalLight(accentCol.getHex(), 0.9); rimL.position.set(-3.2, 1.6, -2.6); scene.add(rimL);
-      var fillL = new THREE.DirectionalLight(0xfff2e0, 0.55); fillL.position.set(-2.2, -1.8, 2.6); scene.add(fillL);
+      s.envRT = makeEnvMap(renderer, accentHex);
+      scene.environment = s.envRT.texture;
+
+      scene.add(new THREE.HemisphereLight(0xf3f5f6, 0x141414, 0.42));
+      var keyL = new THREE.DirectionalLight(0xfff6ee, 1.85); keyL.position.set(2.4, 3.2, 4.0); scene.add(keyL);
+      var rimL = new THREE.DirectionalLight(accentCol.getHex(), 1.0); rimL.position.set(-3.2, 1.6, -2.6); scene.add(rimL);
+      var fillL = new THREE.DirectionalLight(0xfff2e0, 0.5); fillL.position.set(-2.2, -1.8, 2.6); scene.add(fillL);
       var backL = new THREE.DirectionalLight(0xdfe8ee, 0.6); backL.position.set(0.5, 0.6, -4.0); scene.add(backL);
 
       var model = builder(opts);
       s.model = model;
-      var ext = model.extent || 1.0;
-      var floorY = -(ext * 0.96);
 
       var root = new THREE.Group();
       scene.add(root);
       s.root = root;
 
-      var shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5),
-        new THREE.MeshBasicMaterial({ map: floorShadowTex(), transparent: true, opacity: 0.62, depthWrite: false }));
-      shadow.rotation.x = -Math.PI / 2; shadow.position.y = floorY; root.add(shadow);
-      var glow = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 3.3),
-        new THREE.MeshBasicMaterial({ map: floorGlowTex(accentHex), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending }));
-      glow.rotation.x = -Math.PI / 2; glow.position.y = floorY + 0.004; root.add(glow);
-      s.ringMat = new THREE.MeshBasicMaterial({ color: accentCol.getHex(), transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending });
-      var ring1 = new THREE.Mesh(new THREE.RingGeometry(0.74, 0.752, 80), s.ringMat);
-      ring1.rotation.x = -Math.PI / 2; ring1.position.y = floorY + 0.006; root.add(ring1);
-      var ring2 = new THREE.Mesh(new THREE.RingGeometry(0.46, 0.468, 64), s.ringMat.clone());
-      ring2.material.opacity = 0.20; ring2.rotation.x = -Math.PI / 2; ring2.position.y = floorY + 0.006; root.add(ring2);
-
       var pivot = new THREE.Group();
       root.add(pivot);
-      pivot.add(model.group);
+      var focusG = new THREE.Group();
+      pivot.add(focusG);
+      focusG.add(model.group);
       s.pivot = pivot;
+      s.focusG = focusG;
 
       var hpt = model.hotspot || [0, 0, 0.6];
       var hs = new THREE.Group();
       hs.position.set(hpt[0], hpt[1], hpt[2]);
-      pivot.add(hs);
+      focusG.add(hs);
       s.hs = hs;
-      s.hsRing = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSpriteTex(), color: 0xff5c6b, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
-      s.hsRing.scale.set(0.42, 0.42, 1); s.hsRing.renderOrder = 30; hs.add(s.hsRing);
-      s.hsDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotSpriteTex(), color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
-      s.hsDot.scale.set(0.13, 0.13, 1); s.hsDot.renderOrder = 31; hs.add(s.hsDot);
-      s.hsLight = new THREE.PointLight(0xff4d5e, 1.0, 1.5, 2);
+      s.hsRing = new THREE.Sprite(new THREE.SpriteMaterial({ map: ringSpriteTex(), color: 0xff5c6b, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
+      s.hsRing.scale.set(0.30, 0.30, 1); s.hsRing.renderOrder = 30; hs.add(s.hsRing);
+      s.hsDot = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotSpriteTex(), color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false }));
+      s.hsDot.scale.set(0.11, 0.11, 1); s.hsDot.renderOrder = 31; hs.add(s.hsDot);
+      s.hsLight = new THREE.PointLight(0xff4d5e, 0.26, 1.5, 2);
       hs.add(s.hsLight);
 
       s.baseY = model.rotY != null ? model.rotY : -0.38;
       s.tilt = model.tilt != null ? model.tilt : 0.10;
-      s.rotY = s.baseY; s.rotX = s.tilt;
+      s.rotY = s.rotYTarget = s.baseY;
+      s.rotX = s.rotXTarget = s.tilt;
       s.hasGL = true;
+      setupParts();
+      setupViews();
     } catch (err) {
       s.hasGL = false;
       try {
@@ -443,6 +657,7 @@
             }
           });
         }
+        if (s.envRT) { try { s.envRT.dispose(); } catch (e) {} }
         if (s.renderer) {
           s.renderer.dispose();
           if (s.renderer.forceContextLoss) s.renderer.forceContextLoss();
@@ -455,15 +670,89 @@
       elCanvas.style.display = 'none';
       elFallback.hidden = false;
       elHintBox.style.display = 'none';
-      btnAuto.hidden = true; btnReset.hidden = true;
-      elHotLabel.style.display = 'none';
+      elTabs.style.display = 'none';
+      elCalls.style.display = 'none';
+      elLines.style.display = 'none';
+      btnAuto.hidden = true; btnReset.hidden = true; btnTour.hidden = true;
       try { btnClose.focus({ preventScroll: true }); } catch (e) {}
       return true;
     }
 
     var tanHalf = Math.tan(FOV * Math.PI / 360);
-    var hitV = new THREE.Vector3();
     var m0 = s.model;
+
+    function setupParts() {
+      var parts = (s.model && s.model.parts) || [];
+      s.parts = parts;
+      parts.forEach(function (p, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'organ-call';
+        var sp = document.createElement('span');
+        sp.textContent = lang === 'fr' ? p.fr : p.ar;
+        b.appendChild(sp);
+        b.setAttribute('aria-label', sp.textContent);
+        b.addEventListener('click', function () {
+          if (S !== s) return;
+          if (!s.tour.on) setTour(true);
+          tourStep(i);
+        }, { signal: s.ac.signal });
+        elCalls.appendChild(b);
+        var ln = document.createElementNS(SVGNS, 'line');
+        ln.setAttribute('class', 'organ-line');
+        elLines.appendChild(ln);
+        var dt = document.createElementNS(SVGNS, 'circle');
+        dt.setAttribute('class', 'organ-dot');
+        dt.setAttribute('r', '3.4');
+        elLines.appendChild(dt);
+        s.calls.push({ idx: i, side: 0, label: b, line: ln, dot: dt, at: new THREE.Vector3(p.at[0], p.at[1], p.at[2]), v: new THREE.Vector3() });
+      });
+      var les = document.createElement('span');
+      les.className = 'organ-call is-lesion';
+      var lsp = document.createElement('span');
+      lsp.textContent = lesion;
+      les.appendChild(lsp);
+      elCalls.appendChild(les);
+      var l2 = document.createElementNS(SVGNS, 'line'); l2.setAttribute('class', 'organ-line is-lesion'); elLines.appendChild(l2);
+      var d2 = document.createElementNS(SVGNS, 'circle'); d2.setAttribute('class', 'organ-dot is-lesion'); d2.setAttribute('r', '4.4'); elLines.appendChild(d2);
+      var hpt2 = (s.model && s.model.hotspot) || [0, 0, 0.6];
+      s.calls.push({ idx: -1, side: 0, label: les, line: l2, dot: d2, at: new THREE.Vector3(hpt2[0], hpt2[1], hpt2[2]), v: new THREE.Vector3() });
+      if (!parts.length) btnTour.hidden = true;
+    }
+    function setupViews() {
+      var views = (s.model && s.model.views) || [];
+      s.views = views;
+      if (!views.length) { elTabs.hidden = true; return; }
+      views.forEach(function (v, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'organ-tab';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', 'false');
+        b.textContent = lang === 'fr' ? v.fr : v.ar;
+        b.addEventListener('click', function () {
+          if (S !== s) return;
+          if (s.tour.on) { setTour(false); resetView(); }
+          applyView(i);
+        }, { signal: s.ac.signal });
+        elTabs.appendChild(b);
+        s.tabs.push(b);
+      });
+      setTab(0);
+    }
+    function applyView(i) {
+      var v = s.views[i];
+      if (!v) return;
+      s.auto = false; syncAuto(); s.velY = 0;
+      s.calls.forEach(function (c) { c.label.classList.remove('is-active'); });
+      s.rotYTarget = nearestAngle(s.rotY, v.rotY != null ? v.rotY : s.baseY);
+      s.rotXTarget = clamp(v.tilt != null ? v.tilt : s.tilt, -1.15, 1.15);
+      var f = v.focus || [0, 0, 0];
+      s.focusT.x = f[0]; s.focusT.y = f[1]; s.focusT.z = f[2];
+      s.distTarget = zoomClamp(s.fitD * (v.zoom || 1));
+      setTab(i);
+      s.dirty = true;
+    }
 
     function resize() {
       if (S !== s || !s.hasGL) return;
@@ -476,13 +765,25 @@
       s.renderer.setSize(w, h, false);
       s.camera.aspect = w / h;
       s.camera.updateProjectionMatrix();
+      elLines.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
       var aspect = w / h;
       var ext2 = m0.extent || 1.0;
       var fd = Math.max(m0.dist || 0, (ext2 * 1.07) / tanHalf);
       if (aspect < 0.95) fd = Math.max(fd, (ext2 * 0.97) / (tanHalf * aspect));
       s.fitD = fd;
       if (first) { s.curInit = true; s.curDist = fd; s.distTarget = fd; }
-      else { s.distTarget = clamp(s.distTarget * (fd / prevFit), fd * 0.62, fd * 1.55); s.curDist = clamp(s.curDist * (fd / prevFit), fd * 0.62, fd * 1.55); }
+      else {
+        var zr = clamp(s.distTarget / prevFit, 0.62, 1.55);
+        s.distTarget = clamp(fd * zr, fd * 0.62, fd * 1.55);
+        s.curDist = clamp(s.curDist * (fd / prevFit), fd * 0.62, fd * 1.55);
+      }
+      var nar = w < 640;
+      var tb = 0;
+      if (s.views.length && elTabs.getBoundingClientRect) {
+        var ob = overlay.getBoundingClientRect();
+        tb = elTabs.getBoundingClientRect().bottom - ob.top;
+      }
+      s.topBase = Math.max(nar ? 122 : 108, tb + 16);
       s.dirty = true;
     }
     resize();
@@ -505,12 +806,14 @@
     elCanvas.addEventListener('pointerdown', function (e) {
       if (S !== s) return;
       if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (s.tour.on) { setTour(false); resetView(); }
       s.ptrs[e.pointerId] = { x: e.clientX, y: e.clientY };
       try { elCanvas.setPointerCapture(e.pointerId); } catch (err) {}
       var n = ptrList().length;
       if (n === 1) {
         s.drag = { id: String(e.pointerId), x: e.clientX, y: e.clientY };
         s.velY = 0;
+        s.rotYTarget = s.rotY; s.rotXTarget = s.rotX;
         elCanvas.classList.add('dragging');
       } else if (n === 2) {
         s.pinch = { d: pinchDist(), base: s.distTarget };
@@ -533,8 +836,10 @@
       var dx = e.clientX - s.drag.x, dy = e.clientY - s.drag.y;
       s.drag.x = e.clientX; s.drag.y = e.clientY;
       s.rotY += dx * 0.0085;
+      s.rotYTarget = s.rotY;
       s.velY = dx * 0.0085 * 26;
       s.rotX = clamp(s.rotX + dy * 0.0055, -1.15, 1.15);
+      s.rotXTarget = s.rotX;
       s.dirty = true;
     }, { signal: s.ac.signal });
 
@@ -563,10 +868,97 @@
     elCanvas.addEventListener('wheel', function (e) {
       if (S !== s) return;
       e.preventDefault();
+      if (s.tour.on) setTour(false);
       s.distTarget = zoomClamp(s.distTarget * Math.exp((e.deltaY || 0) * 0.0011));
       s.dirty = true;
     }, { signal: s.ac.signal, passive: false });
-    elCanvas.addEventListener('dblclick', function () { if (S === s) resetView(); }, { signal: s.ac.signal });
+    elCanvas.addEventListener('dblclick', function () {
+      if (S !== s) return;
+      if (s.tour.on) setTour(false);
+      s.auto = false; syncAuto();
+      resetView();
+    }, { signal: s.ac.signal });
+
+    /* ---- leader-line callouts ---- */
+    var tmpV = new THREE.Vector3();
+    function layoutCalls() {
+      var calls = s.calls;
+      if (!calls.length || !s.w || !s.h) return;
+      var w = s.w, h = s.h, cx = w / 2;
+      var narrow = w < 640;
+      var ext = (s.model && s.model.extent) || 1;
+      var topLim = Math.max(narrow ? 122 : 108, s.topBase || 0);
+      var gap = narrow ? 25 : 26;
+      var pad = Math.max(10, Math.min(24, w * 0.024));
+      var colW = narrow ? Math.min(128, w * 0.27) : Math.min(228, w * 0.235);
+      var botLim = h - (narrow ? 122 : 110);
+      if (s.tour.on && !elCaption.hidden) {
+        var capB = elCaption.offsetHeight || 86;
+        botLim = Math.min(botLim, h - (narrow ? 112 : 104) - capB - 14);
+      }
+      if (botLim < topLim + gap * 2) botLim = topLim + gap * 2;
+      var maxP = narrow ? 3 : 7;
+      var zCenter = -s.curDist;
+      var vis = [], extra = 0, i;
+      for (i = 0; i < calls.length; i++) {
+        var c = calls[i];
+        c.show = false;
+        c.v.copy(c.at).applyMatrix4(s.focusG.matrixWorld);
+        tmpV.copy(c.v).applyMatrix4(s.camera.matrixWorldInverse);
+        if (tmpV.z < zCenter - 0.16 * ext) continue;
+        tmpV.copy(c.v).project(s.camera);
+        if (tmpV.z > 1 || tmpV.z < -1) continue;
+        var px = (tmpV.x * 0.5 + 0.5) * w, py = (-tmpV.y * 0.5 + 0.5) * h;
+        if (px < -8 || px > w + 8 || py < -8 || py > h + 8) continue;
+        if (c.idx >= 0) {
+          if (extra >= maxP) continue;
+          extra++;
+        }
+        c.px = px; c.py = py; c.show = true;
+        vis.push(c);
+      }
+      var colL = [], colR = [];
+      vis.forEach(function (c2) { c2.side = c2.px < cx ? -1 : 1; (c2.side < 0 ? colL : colR).push(c2); });
+      function place(list) {
+        list.sort(function (a, b) { return a.py - b.py; });
+        var n = list.length;
+        if (!n) return;
+        for (var k = 0; k < n; k++) list[k].ly = clamp(list[k].py, topLim, botLim);
+        for (k = 1; k < n; k++) if (list[k].ly < list[k - 1].ly + gap) list[k].ly = list[k - 1].ly + gap;
+        if (list[n - 1].ly > botLim) {
+          list[n - 1].ly = botLim;
+          for (k = n - 2; k >= 0; k--) if (list[k].ly > list[k + 1].ly - gap) list[k].ly = list[k + 1].ly - gap;
+        }
+      }
+      place(colL); place(colR);
+      for (i = 0; i < calls.length; i++) {
+        var c3 = calls[i];
+        c3.label.style.display = c3.show ? '' : 'none';
+        c3.line.style.display = c3.show ? '' : 'none';
+        c3.dot.style.display = c3.show ? '' : 'none';
+        if (!c3.show) continue;
+        c3.label.style.maxWidth = colW + 'px';
+        var x1;
+        if (c3.side < 0) {
+          x1 = pad + colW + 6;
+          c3.label.style.left = (pad + colW) + 'px';
+          c3.label.style.transform = 'translate(-100%,-50%)';
+          c3.label.classList.add('is-left'); c3.label.classList.remove('is-right');
+        } else {
+          x1 = w - pad - colW - 6;
+          c3.label.style.left = (w - pad - colW) + 'px';
+          c3.label.style.transform = 'translate(0,-50%)';
+          c3.label.classList.add('is-right'); c3.label.classList.remove('is-left');
+        }
+        c3.label.style.top = c3.ly.toFixed(1) + 'px';
+        var dx = c3.px - x1, dy = c3.py - c3.ly, len = Math.hypot(dx, dy) || 1;
+        c3.line.setAttribute('x1', x1.toFixed(1)); c3.line.setAttribute('y1', c3.ly.toFixed(1));
+        c3.line.setAttribute('x2', (c3.px - dx / len * 5.5).toFixed(1)); c3.line.setAttribute('y2', (c3.py - dy / len * 5.5).toFixed(1));
+        c3.dot.setAttribute('cx', c3.px.toFixed(1)); c3.dot.setAttribute('cy', c3.py.toFixed(1));
+        var act = c3.label.classList.contains('is-active');
+        c3.dot.setAttribute('r', c3.idx < 0 ? '4.4' : (act ? '5.2' : '3.4'));
+      }
+    }
 
     /* ---- animation loop ---- */
     function step(nowMs) {
@@ -590,53 +982,61 @@
         }
         br = Math.sin(t * Math.PI * 2 * ((opts.breath || 16) / 60));
       }
+      var ease = s.reduced ? 1 : (1 - Math.exp(-dt * 6.5));
       if (!s.drag && !s.pinch) {
         if (Math.abs(s.velY) > 0.0006) {
           s.rotY += s.velY * dt;
-          s.velY *= Math.pow(0.05, dt);
-          if (s.reduced) s.dirty = true;
+          s.rotYTarget = s.rotY;
+          s.velY *= Math.pow(0.04, dt);
         } else {
           s.velY = 0;
         }
-        if (s.auto && !s.reduced) s.rotY += dt * 0.32;
+        if (s.auto && !s.tour.on && !s.reduced) { s.rotY += dt * 0.30; s.rotYTarget = s.rotY; }
+        if (Math.abs(s.rotYTarget - s.rotY) > 0.0005) s.rotY += (s.rotYTarget - s.rotY) * ease; else s.rotY = s.rotYTarget;
+        if (Math.abs(s.rotXTarget - s.rotX) > 0.0005) s.rotX += (s.rotXTarget - s.rotX) * ease; else s.rotX = s.rotXTarget;
       }
-      s.pivot.rotation.set(s.rotX, s.rotY, 0);
       if (Math.abs(s.curDist - s.distTarget) > 0.0005) {
-        s.curDist += (s.distTarget - s.curDist) * (1 - Math.exp(-dt * 9));
-        if (s.reduced) s.dirty = true;
+        s.curDist += (s.distTarget - s.curDist) * (s.reduced ? 1 : 1 - Math.exp(-dt * 8));
       } else {
         s.curDist = s.distTarget;
       }
+      s.focus.x += (s.focusT.x - s.focus.x) * ease;
+      s.focus.y += (s.focusT.y - s.focus.y) * ease;
+      s.focus.z += (s.focusT.z - s.focus.z) * ease;
+      if (Math.abs(s.focusT.x - s.focus.x) < 0.0006) s.focus.x = s.focusT.x;
+      if (Math.abs(s.focusT.y - s.focus.y) < 0.0006) s.focus.y = s.focusT.y;
+      if (Math.abs(s.focusT.z - s.focus.z) < 0.0006) s.focus.z = s.focusT.z;
+      s.focusG.position.set(-s.focus.x, -s.focus.y, -s.focus.z);
+      s.pivot.rotation.set(s.rotX, s.rotY, 0);
       s.camera.position.set(0, 0.16, s.curDist);
       s.camera.lookAt(0, 0, 0);
+      if (s.tour.on) {
+        s.tour.t += dt;
+        if (s.tour.t > 5.6) tourStep(s.tour.i + 1);
+      }
       if (mm.update) mm.update(t, env, br, s.reduced, dt);
 
       var pz = s.reduced ? 0 : Math.sin(t * 3.6);
-      var rs = 0.42 * (1 + 0.16 * pz);
+      var rs = 0.30 * (1 + 0.16 * pz);
       s.hsRing.scale.set(rs, rs, 1);
       s.hsRing.material.opacity = 0.75 + 0.25 * pz;
-      var ds = 0.13 * (1 + 0.20 * pz);
+      var ds = 0.11 * (1 + 0.20 * pz);
       s.hsDot.scale.set(ds, ds, 1);
-      s.hsLight.intensity = 1.0 + 0.6 * (s.reduced ? 0.3 : 0.5 + 0.5 * pz);
-      if (s.ringMat && !s.reduced) s.ringMat.opacity = 0.24 + 0.08 * Math.sin(t * 1.6);
+      s.hsLight.intensity = 0.26 + 0.20 * (s.reduced ? 0.3 : 0.5 + 0.5 * pz);
 
       s.renderer.render(s.scene, s.camera);
-
-      hitV.copy(s.hs.position).applyMatrix4(s.pivot.matrixWorld).project(s.camera);
-      if (hitV.z > 1 || hitV.z < -1) {
-        elHotLabel.style.display = 'none';
-      } else {
-        var lx = clamp((hitV.x * 0.5 + 0.5) * s.w, 58, Math.max(58, s.w - 58));
-        var ly = clamp((-hitV.y * 0.5 + 0.5) * s.h, 74, Math.max(74, s.h - 86));
-        elHotLabel.style.display = '';
-        elHotLabel.style.left = lx.toFixed(1) + 'px';
-        elHotLabel.style.top = ly.toFixed(1) + 'px';
-      }
+      layoutCalls();
+    }
+    function needsFrame() {
+      return !!(s.dirty || s.drag || s.pinch || s.tour.on || Math.abs(s.velY) > 0.0006 ||
+        Math.abs(s.curDist - s.distTarget) > 0.0005 || Math.abs(s.rotY - s.rotYTarget) > 0.0005 ||
+        Math.abs(s.rotX - s.rotXTarget) > 0.0005 || Math.abs(s.focus.x - s.focusT.x) > 0.0005 ||
+        Math.abs(s.focus.y - s.focusT.y) > 0.0005 || Math.abs(s.focus.z - s.focusT.z) > 0.0005);
     }
     function frame(now) {
       if (!s.running || S !== s) return;
       s.raf = requestAnimationFrame(frame);
-      if (s.reduced && !s.dirty && !s.drag && !s.pinch && Math.abs(s.velY) < 0.0006 && Math.abs(s.curDist - s.distTarget) < 0.0005) return;
+      if (s.reduced && !needsFrame()) return;
       s.dirty = false;
       step(now);
     }
@@ -684,6 +1084,7 @@
     try { s.ac.abort(); } catch (e) {}
     if (s.ro) { try { s.ro.disconnect(); } catch (e) {} }
     if (s.io) { try { s.io.disconnect(); } catch (e) {} }
+    if (s.envRT) { try { s.envRT.dispose(); } catch (e) {} }
     if (s.renderer) {
       try {
         if (s.scene) {
@@ -714,18 +1115,21 @@
   }
 
   /* ====================== models ====================== */
+  function pt(ar, fr, at, dAr, dFr) { return { ar: ar, fr: fr, at: at, dAr: dAr, dFr: dFr }; }
+  function vw(ar, fr, rotY, tilt, zoom, focus) { return { ar: ar, fr: fr, rotY: rotY, tilt: tilt, zoom: zoom || 1, focus: focus || [0, 0, 0] }; }
 
   function buildHeart() {
     var g = new THREE.Group();
     var vt = vesselTex();
-    var mMyo = mk(0x9e2b30, { rough: 0.32, physical: true, clearcoat: 0.55, ccr: 0.4, emissive: 0xff2f52, ei: 0.1, bump: vt, bumpScale: 0.018 });
-    var mDark = mk(0x7c2026, { rough: 0.34, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff2f52, ei: 0.08 });
-    var mAtria = mk(0xa9474d, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff5a70, ei: 0.1 });
-    var mAorta = mk(0xc23a3e, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff8a96, ei: 0.06 });
-    var mPulm = mk(0x3f6aa8, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0x3f6fd0, ei: 0.12 });
-    var mVein = mk(0x4a6aa8, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4a66c8, ei: 0.1 });
-    var mCor = mk(0xcf3f42, { rough: 0.3, emissive: 0xffb020, ei: 0.35 });
-    var mCor2 = mk(0xe2655a, { rough: 0.32, emissive: 0xffc040, ei: 0.3 });
+    var ht = heartTex();
+    var mMyo = mk(0xffffff, { map: ht, rough: 0.32, physical: true, clearcoat: 0.55, ccr: 0.36, emissive: 0x7a1418, ei: 0.09, bump: vt, bumpScale: 0.018, env: 0.72 });
+    var mDark = mk(0x8a2228, { rough: 0.34, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0x6a1014, ei: 0.08 });
+    var mAtria = mk(0xffffff, { map: ht, tint: 0xf6d2cc, rough: 0.36, physical: true, clearcoat: 0.48, ccr: 0.38, emissive: 0x7a1c20, ei: 0.10 });
+    var mAorta = mk(0xc23a3e, { rough: 0.28, physical: true, clearcoat: 0.6, ccr: 0.28, emissive: 0xff8a96, ei: 0.06 });
+    var mPulm = mk(0x3f6aa8, { rough: 0.28, physical: true, clearcoat: 0.6, ccr: 0.28, emissive: 0x3f6fd0, ei: 0.12 });
+    var mVein = mk(0x4a6aa8, { rough: 0.3, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0x4a66c8, ei: 0.1 });
+    var mCor = mk(0xd84446, { rough: 0.28, emissive: 0xffb020, ei: 0.38 });
+    var mCor2 = mk(0xe66a5e, { rough: 0.3, emissive: 0xffc040, ei: 0.32 });
 
     var h = new THREE.Group();
     // ventricles (apex down-left)
@@ -748,10 +1152,26 @@
     h.add(tube(mCor2, [[-0.03, -0.08, 0.42], [-0.22, -0.02, 0.34], [-0.36, -0.10, 0.20]], 0.032, 8, 24));
     h.add(tube(mCor, [[-0.02, 0.02, 0.42], [-0.16, -0.18, 0.36], [-0.24, -0.40, 0.22]], 0.028, 8, 22));
     h.rotation.z = -0.30; h.rotation.y = -0.15;
+    h.updateMatrix();
+    function hp(x, y, z) { var v = new THREE.Vector3(x, y, z); v.applyMatrix4(h.matrix); return [v.x, v.y, v.z]; }
     g.add(h);
 
     return {
       group: g, extent: 0.98, dist: 3.7, hotspot: [-0.115, 0.015, 0.448], rotY: -0.40,
+      parts: [
+        pt('الأذين الأيمن', 'Oreillette droite', hp(-0.34, 0.36, 0.16), 'يستقبل الدم الوريدي العائد من أنحاء الجسم.', "Reçoit le sang veineux qui revient du corps."),
+        pt('الجذع الرئوي', 'Tronc pulmonaire', hp(0.13, 0.50, 0.30), 'يوجّه الدم غير المؤكسج نحو الرئتين.', "Dirige le sang non oxygéné vers les poumons."),
+        pt("قوس الأبهر", "Crosse de l'aorte", hp(0.16, 0.90, -0.14), 'يوزّع الدم المؤكسج إلى كل أنحاء الجسم.', "Distribue le sang oxygéné à tout le corps."),
+        pt('الوريد الأجوف العلوي', 'Veine cave supérieure', hp(0.33, 0.64, 0.06), 'يعيد الدم من الرأس والذراعين إلى القلب.', "Ramène le sang de la tête et des bras au cœur."),
+        pt('الشريان التاجي', 'Artère coronaire', hp(-0.03, -0.10, 0.45), 'يغذّي عضلة القلب بالأكسجين.', "Nourrit le muscle cardiaque en oxygène."),
+        pt('البطين الأيمن', 'Ventricule droit', hp(0.17, -0.10, 0.49), 'يضخّ الدم غير المؤكسج نحو الرئتين.', "Pompe le sang non oxygéné vers les poumons."),
+        pt('البطين الأيسر', 'Ventricule gauche', hp(-0.22, -0.42, 0.31), 'يضخّ الدم المؤكسج إلى باقي الجسم.', "Pompe le sang oxygéné dans le reste du corps.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.40, 0.10, 1, [0, 0, 0]),
+        vw('القاعدة والأوعية', 'Base et vaisseaux', -0.28, 0.32, 0.80, [0.02, 0.40, 0]),
+        vw('البطينان', 'Ventricules', -0.55, 0.04, 0.76, [-0.06, -0.22, 0.08])
+      ],
       update: function (t, env, br, reduced) {
         var sc = 1 + 0.055 * env;
         h.scale.set(sc, sc, sc);
@@ -766,8 +1186,9 @@
   function buildBrain() {
     var g = new THREE.Group();
     var gt = gyriTex();
-    var mC = mk(0xd8a79c, { rough: 0.42, physical: true, clearcoat: 0.55, ccr: 0.35, emissive: 0xff8aa6, ei: 0.06, bump: gt, bumpScale: 0.06 });
-    var mCb = mk(0xc4918a, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff7f96, ei: 0.05, bump: gt, bumpScale: 0.045 });
+    var bt = brainTex();
+    var mC = mk(0xffffff, { map: bt, rough: 0.46, physical: true, clearcoat: 0.40, ccr: 0.42, emissive: 0x4a1c22, ei: 0.05, bump: gt, bumpScale: 0.06, env: 0.6 });
+    var mCb = mk(0xffffff, { map: bt, tint: 0xd8b0a8, rough: 0.48, physical: true, clearcoat: 0.36, ccr: 0.42, emissive: 0x451a20, ei: 0.05, bump: gt, bumpScale: 0.045, env: 0.6 });
     var mStem = mk(0xd6b39c, { rough: 0.45, physical: true, clearcoat: 0.45, ccr: 0.35, emissive: 0xffc0a8, ei: 0.05 });
 
     // hemispheres (front toward +z)
@@ -785,6 +1206,18 @@
 
     return {
       group: g, extent: 1.0, dist: 3.9, hotspot: [0.33, 0.30, 0.36], rotY: -0.42, tilt: 0.14,
+      parts: [
+        pt('الفص الجبهي', 'Lobe frontal', [0.16, 0.26, 0.50], 'مسؤول عن التخطيط والحركة والكلام.', "Planification, mouvement et langage."),
+        pt('نصف الكرة المخية', 'Hémisphère cérébral', [0.25, 0.45, -0.08], 'مركز الذاكرة والتفكير والإحساس.', "Siège de la mémoire et de la pensée."),
+        pt('الفص الصدغي', 'Lobe temporal', [0.35, -0.09, 0.44], 'يختص بالسمع وتخزين الذكريات.', "Audition et mémorisation."),
+        pt('المخيخ', 'Cervelet', [0.24, -0.20, -0.62], 'ينسّق الحركة والتوازن.', "Coordonne les mouvements et l'équilibre."),
+        pt('جذع الدماغ', 'Tronc cérébral', [0.05, -0.46, -0.08], 'ينظّم التنفس ونبض القلب.', "Régule la respiration et le rythme cardiaque.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.42, 0.14, 1, [0, 0, 0]),
+        vw('المخيخ', 'Cervelet', 2.55, 0.12, 0.80, [0, -0.16, -0.36]),
+        vw('الفص الجبهي', 'Lobe frontal', -0.10, 0.06, 0.74, [0.02, 0.14, 0.32])
+      ],
       update: function (t, env, br, reduced) {
         var soft = reduced ? 0 : Math.sin(t * 1.8);
         mC.emissiveIntensity = 0.06 + 0.035 * soft;
@@ -795,9 +1228,10 @@
 
   function buildLungs() {
     var g = new THREE.Group();
-    var pt = poresTex();
-    var mL = mk(0xd9a29c, { rough: 0.4, physical: true, clearcoat: 0.5, ccr: 0.4, emissive: 0xff7a98, ei: 0.06, bump: pt, bumpScale: 0.02 });
-    var mD = mk(0xc78d8a, { rough: 0.42, physical: true, clearcoat: 0.45, ccr: 0.4, emissive: 0xff6f8f, ei: 0.05, bump: pt, bumpScale: 0.02 });
+    var ptb = poresTex();
+    var lgt = lungTex();
+    var mL = mk(0xffffff, { map: lgt, rough: 0.42, physical: true, clearcoat: 0.38, ccr: 0.44, emissive: 0x481c20, ei: 0.05, bump: ptb, bumpScale: 0.02, env: 0.62 });
+    var mD = mk(0xffffff, { map: lgt, tint: 0xd8b0ac, rough: 0.44, physical: true, clearcoat: 0.34, ccr: 0.44, emissive: 0x42191d, ei: 0.05, bump: ptb, bumpScale: 0.02, env: 0.62 });
     var mTr = mk(0xd8c6b6, { rough: 0.4, physical: true, clearcoat: 0.4, ccr: 0.35, emissive: 0xffe2d2, ei: 0.04 });
     var mRg = mk(0xeadccb, { rough: 0.38, physical: true, clearcoat: 0.45, ccr: 0.3, emissive: 0xfff0e2, ei: 0.05 });
     var mBr = mk(0xd9b49e, { rough: 0.42, emissive: 0xffd0b8, ei: 0.04 });
@@ -828,6 +1262,19 @@
 
     return {
       group: g, extent: 0.98, dist: 3.9, hotspot: [-0.40, -0.28, 0.40], rotY: -0.34, tilt: 0.06,
+      parts: [
+        pt('القصبة الهوائية', 'Trachée', [0, 0.75, 0.11], 'أنبوب هوائي تقوّيه حلقات غضروفية.', "Conduit aérien renforcé d'anneaux cartilagineux."),
+        pt('الشعبة الرئيسية', 'Bronche principale', [-0.16, 0.29, 0.11], 'توزّع الهواء على فصوص الرئة.', "Répartit l'air dans les lobes du poumon."),
+        pt('الرئة اليمنى', 'Poumon droit', [-0.54, 0.26, 0.33], 'أكبر من اليسرى وتضم ثلاثة فصوص.', "Plus grand que le gauche, à trois lobes."),
+        pt('الرئة اليسرى', 'Poumon gauche', [0.52, 0.26, 0.30], 'تضم فصين وتترك مكاناً للقلب.', "Deux lobes, avec une place pour le cœur."),
+        pt('الفص السفلي الأيمن', 'Lobe inférieur droit', [-0.58, -0.42, 0.31], 'منطقة شائعة للالتهاب الرئوي.', "Zone fréquente de pneumonie."),
+        pt('الفص السفلي الأيسر', 'Lobe inférieur gauche', [0.57, -0.40, 0.28], 'يشارك في التهوية بعمق النفس.', "Participe à la ventilation profonde.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.34, 0.06, 1, [0, 0, 0]),
+        vw('المجاري الهوائية', 'Voies aériennes', -0.10, 0.05, 0.74, [0, 0.44, 0.04]),
+        vw('قاعتا الرئتين', 'Bases des poumons', -0.34, -0.02, 0.80, [0, -0.24, 0.02])
+      ],
       update: function (t, env, br, reduced) {
         body.scale.set(1 + 0.028 * br, 1 + 0.01 * br, 1 + 0.05 * br);
         body.position.y = -0.12 * 0.01 * br;
@@ -861,6 +1308,19 @@
 
     return {
       group: g, extent: 0.96, dist: 3.7, hotspot: [-0.14, 0.20, 0.36], rotY: -0.4, tilt: 0.08,
+      parts: [
+        pt('المريء', 'Œsophage', [-0.30, 0.64, 0.10], 'ينقل الطعام من البلعوم إلى المعدة.', "Achemine les aliments du pharynx à l'estomac."),
+        pt('القاع', 'Fundus', [-0.50, 0.40, 0.23], 'الجزء العلوي الذي يخزّن الغازات والطعام.', "Partie haute qui stocke gaz et aliments."),
+        pt("جسم المعدة", "Corps de l'estomac", [-0.10, 0.0, 0.36], 'يفرز الحمض والإنزيمات الهاضمة.', "Sécrète l'acide et les enzymes digestives."),
+        pt('الغار', 'Antre', [0.28, -0.40, 0.24], 'يطحن الطعام ويقوده نحو البواب.', "Broie les aliments vers le pylore."),
+        pt('البواب', 'Pylore', [0.48, -0.37, 0.11], 'عضلة تتحكّم بمرور الطعام إلى الأمعاء.', "Muscle qui règle le passage vers l'intestin."),
+        pt('الإثنا عشر', 'Duodénum', [0.74, 0.02, 0.11], 'أول الأمعاء الدقيقة حيث يبدأ الهضم.', "Début de l'intestin grêle, la digestion commence.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.40, 0.08, 1, [0, 0, 0]),
+        vw('المريء والفؤاد', 'Œsophage et fundus', -0.30, 0.10, 0.80, [-0.26, 0.42, 0]),
+        vw('البواب والإثنا عشر', 'Pylore et duodénum', -0.52, 0.08, 0.74, [0.44, -0.14, 0.04])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.7);
         body.scale.set(1 + 0.012 * w, 1 - 0.01 * w, 1 + 0.018 * w);
@@ -899,6 +1359,19 @@
 
     return {
       group: g, extent: 0.98, dist: 3.9, hotspot: [-0.02, 0.16, 0.20], rotY: 0.86, tilt: 0.10,
+      parts: [
+        pt('رأس البنكرياس', 'Tête du pancréas', [0.52, -0.26, 0.21], 'يحاذي الإثنا عشر ويتصل بقناة الصفراء.', "Contre le duodénum, reliée à la voie biliaire."),
+        pt('جسم البنكرياس', 'Corps du pancréas', [-0.16, 0.10, 0.13], 'يصنع العصارة الهاضمة والأنسولين.', "Produit sucs digestifs et insuline."),
+        pt('ذيل البنكرياس', 'Queue du pancréas', [-0.82, 0.39, 0.07], 'يمتد نحو الطحال وبه خلايا الأنسولين.', "S'étend vers la rate, riche en îlots."),
+        pt('القناة البنكرياسية', 'Canal pancréatique', [-0.24, 0.13, 0.125], 'تجمع العصارة وتصبّها في الإثنا عشر.', "Recueille les sucs vers le duodénum."),
+        pt('القناة الصفراوية', 'Voie biliaire', [0.53, 0.38, 0.085], 'تنقل الصفراء من الكبد والمرارة.', "Transporte la bile du foie et de la vésicule."),
+        pt('الإثنا عشر', 'Duodénum', [0.955, 0.08, 0.03], 'يحيط برأس البنكرياس على شكل حرف C.', "Entoure la tête du pancréas en C.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', 0.86, 0.10, 1, [0, 0, 0]),
+        vw('الرأس والقناة الصفراوية', 'Tête et voie biliaire', 0.58, 0.08, 0.74, [0.42, 0.06, 0]),
+        vw('الجسم والذيل', 'Corps et queue', 1.05, 0.10, 0.74, [-0.44, 0.22, 0])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.5);
         mP.emissiveIntensity = 0.08 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -909,8 +1382,8 @@
 
   function buildKidneys() {
     var g = new THREE.Group();
-    var pt = poresTex();
-    var mK = mk(0x9c463c, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.32, emissive: 0xe85a42, ei: 0.09, bump: pt, bumpScale: 0.02 });
+    var ptk = poresTex();
+    var mK = mk(0x9c463c, { rough: 0.34, physical: true, clearcoat: 0.6, ccr: 0.32, emissive: 0xe85a42, ei: 0.09, bump: ptk, bumpScale: 0.02 });
     var mAd = mk(0xd4b06a, { rough: 0.45, physical: true, clearcoat: 0.35, ccr: 0.4, emissive: 0xe2655a, ei: 0.06, bump: lobuleTex(), bumpScale: 0.04 });
     var mArt = mk(0xb83a3c, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0xff5c5c, ei: 0.12 });
     var mVein = mk(0x44649f, { rough: 0.32, physical: true, clearcoat: 0.5, ccr: 0.3, emissive: 0x4f70d0, ei: 0.12 });
@@ -943,6 +1416,19 @@
 
     return {
       group: g, extent: 0.95, dist: 3.8, hotspot: [-0.38, -0.18, 0.32], rotY: -0.52, tilt: 0.08,
+      parts: [
+        pt('الكلية', 'Rein', [-0.34, 0.12, 0.31], 'ترشّح الدم وتنتج البول وتنظّم ضغطه.', "Filtre le sang, produit l'urine, règle la tension."),
+        pt('الغدة الكظرية', 'Surrénale', [-0.06, 0.87, 0.02], 'تفرز الكورتيزول والأدرينالين.', "Sécrète cortisol et adrénaline."),
+        pt('الشريان الكلوي', 'Artère rénale', [0.66, 0.23, 0.15], 'يوصل الدم من الأبهر إلى الكلية.', "Amène le sang de l'aorte au rein."),
+        pt('الوريد الكلوي', 'Veine rénale', [0.64, -0.07, 0.20], 'يعيد الدم المصفّى إلى الوريد الأجوف.', "Renvoie le sang filtré vers la veine cave."),
+        pt('الحويضة الكلوية', 'Bassinet', [0.24, -0.15, 0.12], 'قمع يجمع البول قبل الحالب.', "Entonnoir qui recueille l'urine."),
+        pt('الحالب', 'Uretère', [0.38, -0.70, 0.13], 'ينقل البول من الكلية إلى المثانة.', "Conduit l'urine du rein à la vessie.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.52, 0.08, 1, [0, 0, 0]),
+        vw('نقير الكلية', 'Hile rénal', -0.32, 0.08, 0.74, [0.30, -0.02, 0.06]),
+        vw('الحالب', 'Uretère', -0.52, 0.06, 0.78, [0.30, -0.56, 0.06])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.4);
         mK.emissiveIntensity = 0.09 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -978,6 +1464,18 @@
 
     return {
       group: g, extent: 0.95, dist: 3.7, hotspot: [0.10, 0.06, 0.57], rotY: -0.36, tilt: 0.10,
+      parts: [
+        pt('جدار المثانة', 'Paroi vésicale', [-0.44, 0.22, 0.36], 'عضلة مطاطية تتمدد لتخزين البول.', "Muscle souple qui se distend pour stocker l'urine."),
+        pt('عنق المثانة', 'Col de la vessie', [0.04, -0.48, 0.33], 'مخرج البول نحو الإحليل.', "Sortie de l'urine vers l'urètre."),
+        pt('الحالب', 'Uretère', [0.24, 0.56, -0.13], 'يدخل المثانة من الخلف.', "Pénètre la vessie par l'arrière."),
+        pt('البروستات', 'Prostate', [0.08, -0.68, 0.19], 'تحيط بالإحليل أسفل المثانة.', "Entoure l'urètre sous la vessie."),
+        pt('الإحليل', 'Urètre', [0, -0.84, 0.13], 'قناة إخراج البول.', "Conduit d'évacuation de l'urine.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.36, 0.10, 1, [0, 0, 0]),
+        vw('عنق المثانة والبروستات', 'Col et prostate', -0.36, 0.06, 0.74, [0, -0.42, 0.06]),
+        vw('الحالبان', 'Uretères', 2.75, 0.16, 0.82, [0, 0.40, -0.10])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.6);
         mFl.emissiveIntensity = 0.28 + 0.1 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1012,6 +1510,18 @@
 
     return {
       group: g, extent: 0.92, dist: 3.6, hotspot: [0.16, 0.10, 0.27], rotY: -0.42, tilt: 0.10,
+      parts: [
+        pt('الفص الجانبي', 'Lobe latéral', [0.42, 0.06, 0.15], 'أكبر أجزاء البروستات ويحيط بالإحليل.', "Plus grande partie, entoure l'urètre."),
+        pt('الفص المتوسط', 'Lobe médian', [0, 0.24, 0.20], 'قد يضغط على الإحليل عند تضخمه.', "Peut comprimer l'urètre en grossissant."),
+        pt('الحويصلة المنوية', 'Vésicule séminale', [0.50, 0.10, -0.32], 'تفرز السائل المغذّي للحيوانات المنوية.', "Sécrète le liquide nourricier des spermatozoïdes."),
+        pt('عنق المثانة', 'Col vésical', [0.26, 0.58, 0.14], 'قمع يصل المثانة بالبروستات.', "Entonnoir reliant la vessie à la prostate."),
+        pt('الإحليل البروستاتي', 'Urètre prostatique', [0.07, 0.0, 0.19], 'يمرّ داخل البروستات.', "Traverse la prostate.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.42, 0.10, 1, [0, 0, 0]),
+        vw('الإحليل والقاعدة', 'Urètre et base', -0.42, 0.08, 0.74, [0, 0.10, 0.10]),
+        vw('الحويصلات', 'Vésicules séminales', 2.70, 0.10, 0.82, [0, 0.18, -0.24])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.5);
         mP.emissiveIntensity = 0.07 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1046,6 +1556,18 @@
 
     return {
       group: g, extent: 0.9, dist: 3.7, hotspot: [-0.42, -0.16, 0.30], rotY: -0.46, tilt: 0.08,
+      parts: [
+        pt('الفص الأيمن', 'Lobe droit', [-0.50, 0.10, 0.19], 'يعلو القصبة الهوائية من الجهة اليمنى.', "Recouvre la trachée à droite."),
+        pt('الفص الأيسر', 'Lobe gauche', [0.50, 0.10, 0.19], 'يعلو القصبة الهوائية من الجهة اليسرى.', "Recouvre la trachée à gauche."),
+        pt('البرزخ', 'Isthme', [0, -0.17, 0.23], 'شريط يصل الفصين أمام القصبة.', "Bande unissant les deux lobes."),
+        pt('العقيدة', 'Nodule', [-0.44, -0.19, 0.29], 'كتلة موضعية قد تكون حميدة أو خبيثة.', "Masse localisée, bénigne ou maligne."),
+        pt('القصبة الهوائية', 'Trachée', [0.13, 0.62, 0.0], 'أنبوب التنفس الذي يحيط به الدرق.', "Conduit aérien entouré par la thyroïde.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.46, 0.08, 1, [0, 0, 0]),
+        vw('الفصان والبرزخ', 'Lobes et isthme', -0.16, 0.06, 0.80, [0, -0.02, 0.06]),
+        vw('العقيدة', 'Nodule', -0.30, 0.04, 0.66, [-0.40, -0.16, 0.18])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.5);
         mT.emissiveIntensity = 0.08 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1103,6 +1625,20 @@
 
     return {
       group: g, extent: 1.0, dist: 4.1, hotspot: [0.66, -0.18, 0.22], rotY: -0.30, tilt: 0.10,
+      parts: [
+        pt('الأمعاء الدقيقة', 'Intestin grêle', [-0.02, -0.04, 0.55], 'تمتصّ معظم العناصر الغذائية.', "Absorbe la plupart des nutriments."),
+        pt('القولون الصاعد', 'Côlon ascendant', [-0.70, -0.02, 0.17], 'يمتصّ الماء والأملاح صعوداً.', "Absorbe l'eau et les sels vers le haut."),
+        pt('القولون المستعرض', 'Côlon transverse', [0.05, 0.63, 0.26], 'يعبر البطن من اليمين إلى اليسار.', "Traverse l'abdomen de droite à gauche."),
+        pt('القولون النازل', 'Côlon descendant', [0.67, 0.08, 0.16], 'يخزّن الفضلات ويتحكّم في العبور.', "Stocke les selles et règle leur passage."),
+        pt('الأعور', 'Cæcum', [-0.56, -0.74, 0.10], 'بداية القولون عند أسفل اليمين.', "Début du côlon, en bas à droite."),
+        pt('الزائدة الدودية', 'Appendice', [-0.40, -0.88, 0.06], 'أنبوب صغير قد يلتهب حاداً.', "Petit tube pouvant s'enflammer."),
+        pt('المستقيم', 'Rectum', [0.06, -1.03, 0.08], 'الجزء الأخير قبل الشرج.', "Dernier segment avant l'anus.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.30, 0.10, 1, [0, 0, 0]),
+        vw('الأمعاء الدقيقة', 'Intestin grêle', -0.26, 0.14, 0.76, [0, 0.0, 0.30]),
+        vw('الأعور والزائدة', 'Cæcum et appendice', -0.46, 0.10, 0.76, [-0.30, -0.72, 0.06])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.9);
         mC.emissiveIntensity = 0.06 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1164,6 +1700,18 @@
 
     return {
       group: g, extent: 1.12, dist: 4.0, hotspot: [0.22, 0.11, 0.19], rotY: -0.16, tilt: 0.05,
+      parts: [
+        pt('الجدار الشرياني', 'Paroi artérielle', [-0.47, 0.34, 0.22], 'طبقات مرنة تحمل ضغط الدم.', "Couches élastiques qui supportent la pression."),
+        pt("اللويحة التصلبية", "Plaque d'athérome", [0.42, 0.12, 0.16], 'ترسّبات دهنية تضيّق مجرى الدم.', "Dépôts graisseux qui rétrécissent le flux."),
+        pt('التفرع', 'Bifurcation', [0.32, 0.03, 0.235], 'نقطة انقسام الشريان إلى فرعين.', "Point où l'artère se divise en deux."),
+        pt('الفرع العلوي', 'Branche supérieure', [0.86, 0.30, 0.17], 'فرع يغذّي الطرف العلوي.', "Branche qui irrigue le membre supérieur."),
+        pt('الفرع السفلي', 'Branche inférieure', [0.82, -0.28, 0.15], 'فرع يغذّي الطرف السفلي.', "Branche qui irrigue le membre inférieur.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.16, 0.05, 1, [0, 0, 0]),
+        vw('اللويحة والتفرع', 'Plaque et bifurcation', -0.04, 0.06, 0.62, [0.36, 0.08, 0.02]),
+        vw('الفرعان', 'Les deux branches', -0.10, 0.05, 0.84, [0.66, 0.0, 0])
+      ],
       update: function (t, env, br, reduced) {
         mLumen.emissiveIntensity = 0.22 + 0.35 * env;
         mRbc.emissiveIntensity = 0.16 + 0.25 * env;
@@ -1216,6 +1764,19 @@
 
     return {
       group: g, extent: 0.86, dist: 3.6, hotspot: [-0.03, 0.115, -0.21], rotY: 2.52, tilt: 0.06,
+      parts: [
+        pt('القرص المنفتق', 'Disque hernié', [0.07, 0.115, -0.195], 'انفتاق يضغط على الجذر العصبي.', "Saillie qui comprime la racine nerveuse."),
+        pt('النخاع الشوكي', 'Moelle épinière', [0.03, 0.36, -0.185], 'يحمل السيالات العصبية إلى الجسم.', "Transmet les influx nerveux au corps."),
+        pt('الزائدة الشوكية', 'Processus épineux', [0, 0.17, -0.49], 'نتوء عظمي يُجَسّ تحت الجلد.', "Saillie osseuse palpable sous la peau."),
+        pt('جسم الفقرة', 'Corps vertébral', [-0.22, 0.54, 0.10], 'يحمل الوزن ويحمي النخاع.', "Porte le poids et protège la moelle."),
+        pt('القرص الفقري', 'Disque intervertébral', [-0.235, 0.385, 0.12], 'وسادة مرنة بين الفقرات.', "Coussinet souple entre les vertèbres."),
+        pt('الجذر العصبي', 'Racine nerveuse', [-0.34, 0.275, -0.06], 'يخرج من النخاع نحو الأطراف.', "Sort de la moelle vers les membres.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', 2.52, 0.06, 1, [0, 0, 0]),
+        vw('القرص المنفتق', 'Disque hernié', 2.72, 0.04, 0.66, [0.03, 0.115, -0.12]),
+        vw('منظر جانبي', 'Vue latérale', 1.62, 0.05, 0.92, [0, -0.02, 0.10])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 2.0);
         mBulge.emissiveIntensity = 0.25 + 0.16 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1275,6 +1836,19 @@
 
     return {
       group: g, extent: 1.04, dist: 4.2, hotspot: [0.19, 0.05, 0.30], rotY: -0.42, tilt: 0.06,
+      parts: [
+        pt('عظم الفخذ', 'Fémur', [-0.38, 0.32, 0.19], 'أطول عظام الجسم ويصل الورك بالركبة.', "Os le plus long, relie la hanche au genou."),
+        pt('الرضفة', 'Rotule', [0.03, 0.25, 0.50], 'عظم صغير يحمي مقدمة الركبة.', "Petit os protégeant l'avant du genou."),
+        pt('الغضروف المفصلي', 'Cartilage articulaire', [0.32, 0.06, 0.26], 'سطح أملس يقلّل الاحتكاك.', "Surface lisse qui réduit les frottements."),
+        pt('المِنيسك', 'Ménisque', [-0.30, 0.03, 0.14], 'حلقة غضروفية تمتصّ الصدمات.', "Anneau cartilagineux amortisseur."),
+        pt('الرباط الجانبي', 'Ligament collatéral', [0.345, 0.12, 0.10], 'يثبّت الركبة من الجهة.', "Stabilise le genou sur le côté."),
+        pt('الظنبوب', 'Tibia', [0.14, -0.14, 0.31], 'عظم الساق الذي يستقبل وزن الجسم.', "Os de la jambe qui reçoit le poids du corps.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.42, 0.06, 1, [0, 0, 0]),
+        vw('السطح المفصلي', 'Surface articulaire', -0.20, 0.30, 0.70, [0.0, 0.06, 0.12]),
+        vw('الرضفة', 'Rotule', -0.50, 0.04, 0.72, [0.0, 0.16, 0.34])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.5);
         lower.rotation.x = 0.03 * w;
@@ -1344,6 +1918,19 @@
 
     return {
       group: g, extent: 1.06, dist: 3.9, hotspot: [0.03, 0.02, R * 1.05], rotY: -0.48, tilt: 0.06,
+      parts: [
+        pt('القرنية', 'Cornée', [0.06, 0.06, 0.65], 'نافذة شفافة تكسر الضوء نحو الشبكية.', "Fenêtre transparente qui focalise la lumière."),
+        pt('القزحية', 'Iris', [0.17, 0.13, 0.58], 'عضلة ملوّنة تتحكّم بقطر البؤبؤ.', "Muscle coloré qui règle la pupille."),
+        pt('البؤبؤ', 'Pupille', [-0.04, -0.03, 0.645], 'فتحة يدخل منها الضوء.', "Ouverture par où entre la lumière."),
+        pt('الصلبة', 'Sclère', [0.42, 0.22, 0.42], 'الطبقة البيضاء الحامية للعين.', "Enveloppe blanche protectrice de l'œil."),
+        pt('العضلة المحركة للعين', 'Muscle oculaire', [-0.11, 0.44, 0.10], 'تحرّك مقلة العين في كل الاتجاهات.', "Mobilise le globe oculaire dans toutes les directions."),
+        pt('العصب البصري', 'Nerf optique', [0.13, -0.16, -0.90], 'ينقل الصورة من الشبكية إلى الدماغ.', "Transmet l'image de la rétine au cerveau.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.48, 0.06, 1, [0, 0, 0]),
+        vw('القرنية والقزحية', 'Cornée et iris', -0.18, 0.04, 0.64, [0.0, 0.0, 0.52]),
+        vw('العصب البصري', 'Nerf optique', 2.72, 0.08, 0.86, [0.06, -0.10, -0.62])
+      ],
       update: function (t, env, br, reduced) {
         if (!reduced) {
           eye.rotation.y = 0.10 * Math.sin(t * 0.62);
@@ -1410,6 +1997,18 @@
 
     return {
       group: g, extent: 0.92, dist: 3.7, hotspot: [0.10, 0.07, 0.22], rotY: -0.42, tilt: 0.10,
+      parts: [
+        pt('الدهليز', 'Vestibule', [0.08, 0.08, 0.19], 'حجرة مركزية تستقبل الأصوات والتوازن.', "Chambre centrale de l'équilibre et de l'audition."),
+        pt('القناة الهلالية', 'Canal semicirculaire', [0.43, 0.02, 0.62], 'تقيس دوران الرأس والتوازن.', "Mesure les rotations de la tête."),
+        pt('القناة الهلالية العلوية', 'Canal semicirculaire supérieur', [0.04, 0.79, -0.08], 'تكشف ميل الرأس إلى الأمام والخلف.', "Détecte l'inclinaison avant-arrière."),
+        pt('القوقعة', 'Cochlée', [0.14, -0.28, 0.33], 'عضو السمع الحلزوني.', "Organe spiral de l'audition."),
+        pt('العصب الدهليزي القوقعي', 'Nerf vestibulocochléaire', [-0.15, -0.21, -0.62], 'ينقل الصوت والتوازن إلى الدماغ.', "Transmet son et équilibre au cerveau.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.42, 0.10, 1, [0, 0, 0]),
+        vw('القوقعة', 'Cochlée', -0.28, 0.10, 0.66, [0.10, -0.14, 0.20]),
+        vw('القنوات الهلالية', 'Canaux semicirculaires', -0.62, 0.16, 0.78, [0.14, 0.24, 0.16])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.7);
         mE.emissiveIntensity = 0.08 + 0.05 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1422,8 +2021,9 @@
   function buildMuscle() {
     var g = new THREE.Group();
     var ft = fibersTex();
+    var mts = muscleTex();
     var mBone = mk(0xe6dcc4, { rough: 0.42, physical: true, clearcoat: 0.4, ccr: 0.4, emissive: 0xfff4e0, ei: 0.05, bump: poresTex(), bumpScale: 0.015 });
-    var mBelly = mk(0xa63a34, { rough: 0.34, physical: true, clearcoat: 0.55, ccr: 0.3, emissive: 0xff5a52, ei: 0.08, bump: ft, bumpScale: 0.055 });
+    var mBelly = mk(0xffffff, { map: mts, rough: 0.32, physical: true, clearcoat: 0.6, ccr: 0.28, emissive: 0x5a1210, ei: 0.08, bump: ft, bumpScale: 0.055 });
     var mTend = mk(0xe6dcc4, { rough: 0.38, physical: true, clearcoat: 0.5, ccr: 0.35, emissive: 0xfff0d8, ei: 0.06, bump: ft, bumpScale: 0.04 });
 
     var arm = new THREE.Group();
@@ -1454,6 +2054,19 @@
 
     return {
       group: g, extent: 1.09, dist: 4.2, hotspot: [0.05, 0.02, 0.26], rotY: -0.36, tilt: 0.08,
+      parts: [
+        pt('بطن العضلة', 'Ventre musculaire', [0.10, 0.02, 0.24], 'ألياف تنقبض وتنتج الحركة.', "Fibres qui se contractent pour produire le mouvement."),
+        pt('الوتر العلوي', 'Tendon supérieur', [0.22, 0.66, 0.06], 'يثبّت العضلة في عظم المنشأ.', "Fixe le muscle à l'os d'origine."),
+        pt('الوتر السفلي', 'Tendon inférieur', [-0.225, -0.68, 0.06], 'ينقل الشدّ إلى عظم الإدخال.', "Transmet la traction à l'os d'insertion."),
+        pt('عظم العضد', 'Humérus', [0.32, 0.86, 0.06], 'عظم العضد حيث تنشأ العضلة.', "Os du bras où naît le muscle."),
+        pt('عظم الساعد', 'Os de l\'avant-bras', [-0.35, -0.82, 0.05], 'العظم الذي ترتكز عليه الحركة.', "Os sur lequel s'appuie le mouvement."),
+        pt('الألياف العضلية', 'Fibres musculaires', [-0.15, -0.10, 0.21], 'خلايا طويلة قابلة للانقباض.', "Cellules allongées contractiles.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.36, 0.08, 1, [0, 0, 0]),
+        vw('البطن العضلي', 'Ventre musculaire', -0.24, 0.10, 0.74, [0.02, -0.02, 0.06]),
+        vw('الوتر العلوي', 'Tendon supérieur', -0.30, 0.08, 0.74, [0.14, 0.50, 0])
+      ],
       update: function (t, env, br, reduced) {
         var b = reduced ? 0 : Math.sin(t * 1.6);
         arm.scale.set(1 + 0.05 * b, 1 - 0.028 * b, 1 + 0.05 * b);
@@ -1534,6 +2147,19 @@
 
     return {
       group: g, extent: 1.06, dist: 4.2, hotspot: hotspot, rotY: -0.38, tilt: 0.44,
+      parts: [
+        pt('البشرة', 'Épiderme', [-0.55, 0.335, 0.42], 'الطبقة السطحية الحاجزة للجلد.', "Couche superficielle protectrice de la peau."),
+        pt('الأدمة', 'Derme', [-0.80, -0.02, 0.46], 'نسيج قوي يحوي الأوعية والأعصاب.', "Tissu résistant riche en vaisseaux et nerfs."),
+        pt('النسيج الدهني', 'Tissu adipeux', [-0.80, -0.42, 0.46], 'طبقة عازلة تمتصّ الضغط.', "Couche isolante qui amortit la pression."),
+        pt('الشعيرات الدموية', 'Vaisseaux sanguins', [0.25, -0.13, 0.48], 'تغذّي الجلد وتنظّم حرارته.', "Nourrissent la peau et règlent sa température."),
+        pt('الغدة العرقية', 'Glande sudoripare', [-0.42, -0.24, 0.485], 'تفرز العرق لتبريد الجسم.', "Sécrète la sueur pour refroidir le corps."),
+        pt('بصيلة الشعر', 'Follicule pileux', [-0.645, 0.42, 0.13], 'جيب ينبت منه الشعر.', "Loge d'où pousse le poil.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.38, 0.44, 1, [0, 0, 0]),
+        vw('سطح الجلد', 'Surface cutanée', -0.30, 0.62, 0.80, [0.02, 0.24, 0.36]),
+        vw('الطبقات', 'Les couches', -0.72, 0.28, 0.90, [0.0, -0.06, 0.10])
+      ],
       update: function (t, env, br, reduced) {
         var w = reduced ? 0 : Math.sin(t * 1.6);
         mLes.emissiveIntensity = 0.22 + 0.14 * (reduced ? 0.3 : 0.5 + 0.5 * w);
@@ -1599,6 +2225,19 @@
 
     return {
       group: g, extent: 1.08, dist: 4.1, hotspot: [-0.12, 0.09, 0.12], rotY: -0.24, tilt: 0.08,
+      parts: [
+        pt('الغمد الميليني', 'Gaine de myéline', [-0.46, 0.06, 0.105], 'طبقة دهنية تعزل الليف العصبي وتسرّع السيالة.', "Gaine grasse qui isole et accélère le signal."),
+        pt('عقدة رانفييه', 'Nœud de Ranvier', [-0.66, 0.02, 0.07], 'فجوة بين الغمدين تزيد سرعة النقل.', "Espace entre deux gaines qui accélère la conduction."),
+        pt('المحور العصبي', 'Axone', [0.14, 0.02, 0.07], 'امتداد الخلية الذي ينقل السيالة.', "Prolongement qui conduit le signal."),
+        pt('الجزء المنزوع الميالين', 'Segment démyélinisé', [-0.04, 0.085, 0.075], 'تلف الغمد يبطئ السيالة العصبية.', "Gaine abîmée qui ralentit le message nerveux."),
+        pt('النهايات العصبية', 'Terminaisons nerveuses', [0.93, 0.28, 0.10], 'تنقل السيالة إلى العضلات والأعضاء.', "Transmettent le signal aux muscles et organes."),
+        pt('الأوعية الدموية العصبية', 'Vasa nervorum', [-0.30, 0.28, 0.075], 'أوعية صغيرة تغذّي العصب.', "Petits vaisseaux qui nourrissent le nerf.")
+      ],
+      views: [
+        vw('نظرة عامة', 'Vue générale', -0.24, 0.08, 1, [0, 0, 0]),
+        vw('الجزء المصاب', 'Segment lésé', -0.10, 0.08, 0.62, [-0.06, 0.02, 0.04]),
+        vw('النهايات العصبية', 'Terminaisons', -0.42, 0.10, 0.78, [0.52, 0.02, 0.02])
+      ],
       update: function (t, env, br, reduced) {
         if (reduced) return;
         var ph = frac(t * 0.30);
@@ -1621,6 +2260,6 @@
     isOpen: function () { return !!S; },
     has: function (id) { return !!BUILDERS[id]; },
     ids: function () { return Object.keys(BUILDERS); },
-    version: '2.0.0'
+    version: '2.1.0'
   };
 })();
